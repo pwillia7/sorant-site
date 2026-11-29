@@ -28,8 +28,8 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/",
+        missing: markdownRequest,
         headers: [
-          { key: "Vary", value: "Accept" },
           {
             key: "Link",
             value: '</index.md>; rel="alternate"; type="text/markdown"',
