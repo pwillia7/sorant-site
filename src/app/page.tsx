@@ -62,21 +62,31 @@ function TrackedLink({
 const buttonBase = "inline-flex h-12 items-center gap-2 rounded-md px-5 text-[15px] font-semibold transition-colors";
 const installButton = `${buttonBase} bg-accent text-accent-fg hover:bg-accent-hover`;
 const starButton = `${buttonBase} bg-fg text-bg hover:opacity-90`;
+// The closing section is always near-black, in either theme.
+const starButtonOnScreen = `${buttonBase} bg-screen-fg text-screen hover:opacity-90`;
 const textLink =
   "font-medium text-fg underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent";
 
-function PrimaryActions({ stars, location }: { stars: number | null; location: ClickLocation }) {
+function PrimaryActions({
+  stars,
+  location,
+  onScreen,
+}: {
+  stars: number | null;
+  location: ClickLocation;
+  onScreen?: boolean;
+}) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <TrackedLink href="#install" event={{ name: "install-click", location }} className={installButton}>
         <Download aria-hidden="true" className="size-4" />
         Install
       </TrackedLink>
-      <TrackedLink href={links.repo} event={{ name: "github-click", location }} className={starButton}>
+      <TrackedLink href={links.repo} event={{ name: "github-click", location }} className={onScreen ? starButtonOnScreen : starButton}>
         <Star aria-hidden="true" className="size-4" />
         Star on GitHub
         {stars !== null ? (
-          <span className="ml-1 border-l border-bg/30 pl-2.5 font-mono text-sm tabular-nums">
+          <span className="ml-1 border-l border-current/30 pl-2.5 font-mono text-sm tabular-nums">
             {stars.toLocaleString("en-US")}
             <span className="sr-only"> stars</span>
           </span>
@@ -516,7 +526,7 @@ export default async function Home() {
               Got the card? Make something.
             </h2>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <PrimaryActions stars={stars} location="closing" />
+              <PrimaryActions stars={stars} location="closing" onScreen />
               <TrackedLink
                 href={links.discord}
                 event={{ name: "discord-click", location: "closing" }}
