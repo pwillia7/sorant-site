@@ -71,15 +71,15 @@ export const heroDemo: Demo = {
   title: "Paddington, swapped into The Terminal",
   workflow: "Character swap",
   summary:
-    "Paddington in place of one actor in an 18-second scene. The room, the camera move, the other actors and the sound are the original footage.",
-  detail: "Four 5-second segments at 1 MP, about 13 minutes each on an RTX 3090.",
-  src: "/media/paddington-terminal-v1.mp4",
+    "Paddington in place of one actor in a 15-second scene. The room, the camera move, the other actors and the sound are the original footage.",
+  detail: "Rendered in 5-second segments at 1 MP, about 13 minutes each on an RTX 3090.",
+  src: "/media/paddington-terminal-v2.mp4",
   poster: "/media/paddington-terminal-v2.webp",
   posterJpg: "/media/paddington-terminal-v1.jpg",
-  captions: "/media/paddington-terminal-v1.vtt",
+  captions: "/media/paddington-terminal-v2.vtt",
   width: 1280,
   height: 700,
-  seconds: 18,
+  seconds: 15,
 };
 
 export const demos: Demo[] = [

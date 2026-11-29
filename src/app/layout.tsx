@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     videos: [
       {
-        url: `${SITE_URL}/media/paddington-terminal-v1.mp4`,
+        url: `${SITE_URL}/media/paddington-terminal-v2.mp4`,
         type: "video/mp4",
         width: 1280,
         height: 700,

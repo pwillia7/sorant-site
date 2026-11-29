@@ -98,7 +98,7 @@ They are served from the CDN with byte ranges and a one-year immutable cache.
 
 | Clip | AV1 | H.264 |
 | --- | --- | --- |
-| Paddington (hero, 18 s, 1280×700) | 1.9 MB | 3.3 MB |
+| Paddington (hero, 15 s, 1280×700) | 1.5 MB | 2.6 MB |
 | Les Grossman (25 s, 1280×534) | 1.9 MB | 3.4 MB |
 | House Divided (46 s, 1184×672) | 5.4 MB | 9.9 MB |
 | Lanterns (6.6 s, 1184×672) | 0.4 MB | 0.9 MB |
