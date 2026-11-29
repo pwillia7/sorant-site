@@ -90,19 +90,23 @@ The build output confirms it: every route is `○ (Static)`, with `/` and
 
 ## Media
 
-Videos are plain MP4 (H.264, AAC, `faststart`) in `public/media`, served from
+Each video is two MP4 files (`faststart`, AAC sound) in `public/media`: an AV1 encode listed first, 42–56% smaller, and the H.264 file that browsers without AV1 decoding fall back to. They are served from
 Vercel's CDN with byte ranges (`Accept-Ranges: bytes`, verified) and a one-year
 immutable cache. A changed clip gets a new name (`-v2`), so no purge is ever
 needed. Loading is deliberate:
 
-- The hero clip (3.4 MB) uses `preload="metadata"` and a 42 KB WebP poster. It
+- The hero clip (2.0 MB as AV1, 3.4 MB as H.264) uses `preload="metadata"` and a 42 KB WebP poster. It
   autoplays muted only while on screen, and never under
   `prefers-reduced-motion` or Save-Data.
 - The three gallery clips use `preload="none"`: nothing but the poster is
   fetched until someone presses play.
 
-Next's image optimiser is not used: the posters are already sized WebP and are
-used as `<video poster>`, which it cannot serve.
+Next's image optimiser is not used: `next/image` does not handle video, and
+the posters are already sized WebP (28–42 KB) used as `<video poster>`, which
+takes one URL. Vercel Blob, which the Next.js video guide suggests for
+hosting, would add a second origin for 18 MB of files the deployment's CDN
+already serves with immutable caching; it becomes worth it if the clips grow
+large or numerous enough to bloat the repository.
 
 ## Request-time compute and cost
 

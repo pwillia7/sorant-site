@@ -1,10 +1,12 @@
 "use client";
 
 import { Toggle, ToggleIcon } from "@ui-sdk/react/toggle";
-import { Captions, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Button } from "@ui-sdk/react/button";
+import { Captions, Maximize, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Demo } from "@/content/site";
 import { track } from "@/lib/track";
+import { VideoFallback, VideoSources } from "./video-sources";
 
 const clock = (s: number) =>
   `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -110,8 +112,9 @@ export function HeroVideo({ demo }: { demo: Demo }) {
           onPause={() => setPlaying(false)}
           onTimeUpdate={onTimeUpdate}
         >
-          <source src={demo.src} type="video/mp4" />
+          <VideoSources demo={demo} />
           <track ref={captionsRef} kind="captions" src={demo.captions} srcLang="en" label="English" default />
+          <VideoFallback demo={demo} />
         </video>
       </div>
       <div className="flex flex-wrap items-center gap-2 pt-3">
@@ -132,6 +135,16 @@ export function HeroVideo({ demo }: { demo: Demo }) {
             <Captions />
           </ToggleIcon>
         </Toggle>
+        <Button
+          aria-label="Full screen"
+          className={`${toggleClass} cursor-pointer`}
+          onClick={() => {
+            ref.current?.requestFullscreen?.().catch(() => {});
+            track("demo-fullscreen", { video: demo.id });
+          }}
+        >
+          <Maximize aria-hidden="true" />
+        </Button>
         <span className="ml-auto font-mono text-xs tabular-nums text-screen-muted" aria-hidden="true">
           {clock(time)} / {clock(demo.seconds)}
         </span>

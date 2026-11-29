@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import type { Demo } from "@/content/site";
 import { track } from "@/lib/track";
+import { VideoFallback, VideoSources } from "./video-sources";
 
 export function DemoVideo({ demo }: { demo: Demo }) {
   const played = useRef(false);
@@ -26,8 +27,9 @@ export function DemoVideo({ demo }: { demo: Demo }) {
         track("demo-complete", { video: demo.id });
       }}
     >
-      <source src={demo.src} type="video/mp4" />
+      <VideoSources demo={demo} />
       <track kind="captions" src={demo.captions} srcLang="en" label="English" />
+      <VideoFallback demo={demo} />
     </video>
   );
 }

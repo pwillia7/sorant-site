@@ -32,6 +32,7 @@ marked as events.
 | `requirements-click-hero`, `-vram-guide` | The requirements anchor or the VRAM guide is clicked |
 | `demo-play-<video>`, `demo-play-paddington-terminal-on` / `-off` | A visitor starts a clip. The hero's muted autoplay is not counted; pressing Play or With sound is (`-on` is with sound) |
 | `demo-complete-<video>` | A visitor-started clip reaches its end |
+| `demo-fullscreen-paddington-terminal` | The hero's Full screen button is pressed |
 | `trailer-click-demos`, `release-click-footer-cta` | The YouTube trailer or the latest release is clicked |
 
 `<video>` is `paddington-terminal`, `les-grossman-swap`, `music-video-lincoln`
