@@ -1,26 +1,188 @@
+@layer ui-sdk;
 @import "tailwindcss";
 
+/*
+ * The app's default palette (Vichy) and its token names, verbatim from
+ * ai_video_fe/src/app/globals.css. Video always sits on --screen, which stays
+ * near-black in both themes, because a picture is judged against black.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f2f3f3;
+  --bg-subtle: #e9eaea;
+  --surface: #fafafa;
+  --surface-hover: #ededed;
+  --raised: #ffffff;
+  --border: #dcdfdf;
+  --border-strong: #bbbfbf;
+  --fg: #1a1c1c;
+  --fg-muted: #4d5050;
+  --fg-subtle: #636767;
+  --accent: #047e6f;
+  --accent-hover: #036b5e;
+  --accent-fg: #ffffff;
+  --accent-subtle: #d3efea;
+  --warning: #8f6400;
+  --screen: #070707;
+  --screen-fg: #ece9e4;
+  --screen-muted: #9d978f;
+  --mark: #2f6bff;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #121313;
+    --bg-subtle: #1b1c1c;
+    --surface: #191a1a;
+    --surface-hover: #262727;
+    --raised: #222424;
+    --border: #2c2e2e;
+    --border-strong: #3b3e3e;
+    --fg: #f5f6f6;
+    --fg-muted: #bbbfbf;
+    --fg-subtle: #959999;
+    --accent: #05ad98;
+    --accent-hover: #29b8a6;
+    --accent-fg: #03201c;
+    --accent-subtle: #11302c;
+    --warning: #e9c55a;
+    color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-raised: var(--raised);
+  --color-border-default: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-warning: var(--warning);
+  --color-screen: var(--screen);
+  --color-screen-fg: var(--screen-fg);
+  --color-screen-muted: var(--screen-muted);
+  --color-mark: var(--mark);
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--accent-subtle);
+}
+
+/* The slate lettering of the app: condensed capitals, for region names only. */
+@utility label-caps {
+  font-size: 11px;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variation-settings: "wdth" 80;
+}
+
+/* The app's display cut, opened up further for headlines this size. */
+@utility display-condensed {
+  font-variation-settings: "wdth" 72;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+@utility display-tight {
+  font-variation-settings: "wdth" 88;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* An empty screen reads as a screen: the app's idle scan lines. */
+.screen-idle {
+  background-color: var(--screen);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.018) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* The run-in-flight sweep from the app's progress bar, used once: the hero. */
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 33%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent) 45%,
+    var(--accent) 55%,
+    transparent
+  );
+  animation: sweep 1.5s ease-in-out 2;
+  transform: translateX(300%);
+}
+
+[data-slot="tabs-tab"] {
+  cursor: pointer;
+}
+
+[data-slot="accordion-trigger"] {
+  cursor: pointer;
+}
+
+[data-slot="accordion-trigger"] svg {
+  transition: transform 160ms ease;
+}
+
+[data-slot="accordion-trigger"][data-open] svg {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep::after {
+    animation: none;
+    opacity: 0;
+  }
+  [data-slot="accordion-trigger"] svg {
+    transition: none;
+  }
 }

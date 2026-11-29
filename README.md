@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# sorant.dev
 
-## Getting Started
+The website for [Soran’t](https://github.com/pwillia7/sorant), a free,
+open-source front end for making AI video and music on your own ComfyUI.
 
-First, run the development server:
+Live at **https://sorant.dev**. The same page as Markdown:
+`curl -H "Accept: text/markdown" https://sorant.dev/` or
+https://sorant.dev/index.md.
+
+## Develop
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm test         # UI SDK agent tests (vitest + jsdom)
+pnpm lint
+pnpm typecheck
+pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env.local` to try analytics locally; everything is
+optional.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it is put together
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Next.js 16 App Router with Cache Components. The page is prerendered; the
+  only data it fetches (GitHub stars and the latest release) is cached with
+  `"use cache"` and refreshed in the background hourly. See
+  [docs/caching-strategy.md](docs/caching-strategy.md).
+- All copy and figures: `src/content/site.ts`. The HTML page, `/index.md`,
+  `/llms.txt`, the JSON-LD and the video sitemap are derived from it.
+- Interactive parts use [ui-sdk](https://ui-sdk.dev) behaviours (Toggle, Tabs,
+  Accordion, Button), styled with the Soran’t app's own tokens.
+- Analytics: Umami, off unless `NEXT_PUBLIC_UMAMI_WEBSITE_ID` is set. Events
+  are listed in [docs/analytics.md](docs/analytics.md).
+- Social image: `src/app/opengraph-image.png`, rendered from
+  `scripts/og/og.html` in a browser at 1200×630.
 
-## Learn More
+## License
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT. The demo clips are output from Soran’t and are here to show what it does.
