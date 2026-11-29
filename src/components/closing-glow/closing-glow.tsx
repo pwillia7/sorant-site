@@ -31,7 +31,10 @@ export function ClosingGlow() {
         if (visible && !controls && !starting) {
           starting = true;
           const { startGlow } = await import("./start");
-          const started = await startGlow(canvas);
+          const started = await startGlow(canvas, () => {
+            controls = null;
+            setRunning(false);
+          });
           if (disposed) return void started?.dispose();
           controls = started;
           if (controls) setRunning(true);
