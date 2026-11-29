@@ -2,13 +2,15 @@
 
 import { useRef } from "react";
 import type { Demo } from "@/content/site";
-import { track } from "@/lib/track";
+import { useDemoAnalytics } from "./use-demo-analytics";
 import { VideoFallback, VideoSources } from "./video-sources";
 
 export function DemoVideo({ demo }: { demo: Demo }) {
-  const played = useRef(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  useDemoAnalytics(ref, demo.id);
   return (
     <video
+      ref={ref}
       className="block h-auto w-full bg-screen"
       width={demo.width}
       height={demo.height}
@@ -16,16 +18,7 @@ export function DemoVideo({ demo }: { demo: Demo }) {
       controls
       playsInline
       preload="none"
-      aria-label={`${demo.title}: ${demo.summary}`}
-      onPlay={() => {
-        if (played.current) return;
-        played.current = true;
-        track("demo-play", { video: demo.id });
-      }}
-      onEnded={() => {
-        played.current = false;
-        track("demo-complete", { video: demo.id });
-      }}
+      aria-label={`${demo.title}. ${demo.summary}`}
     >
       <VideoSources demo={demo} />
       <track kind="captions" src={demo.captions} srcLang="en" label="English" />

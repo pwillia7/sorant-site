@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         thumbnail_loc: `${SITE_URL}${d.posterJpg}`,
         description: d.summary,
         content_loc: `${SITE_URL}${d.src}`,
-        duration: d.seconds,
+        duration: Math.round(d.seconds),
       })),
     },
   ];

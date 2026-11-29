@@ -1,18 +1,12 @@
-import type { RepoStats } from "@/lib/github";
-import {
-  demos,
-  faqs,
-  heroDemo,
-  links,
-  meta,
-  NAME,
-  REPO_URL,
-  SITE_URL,
-  type Demo,
-} from "./site";
+import type { Release } from "@/lib/github";
+import { demos, faqs, heroDemo, links, meta, NAME, REPO_URL, requirements, SITE_URL, type Demo } from "./site";
 
-// When these clips were first published, on this site's launch.
+// When the clips were first published on this site. `dateCreated` is when each
+// was rendered, where that is known.
 const UPLOAD_DATE = "2026-11-29";
+
+const gpu = requirements.find((r) => r.label === "NVIDIA GPU");
+const ram = requirements.find((r) => r.label === "System RAM");
 
 const video = (d: Demo) => ({
   "@type": "VideoObject",
@@ -21,14 +15,16 @@ const video = (d: Demo) => ({
   description: d.summary,
   thumbnailUrl: `${SITE_URL}${d.posterJpg}`,
   contentUrl: `${SITE_URL}${d.src}`,
+  encodingFormat: "video/mp4",
   uploadDate: UPLOAD_DATE,
+  ...(d.created ? { dateCreated: d.created } : {}),
   duration: `PT${d.seconds}S`,
-  width: d.width,
-  height: d.height,
+  width: { "@type": "QuantitativeValue", value: d.width, unitCode: "E37" },
+  height: { "@type": "QuantitativeValue", value: d.height, unitCode: "E37" },
   isFamilyFriendly: d.id !== "les-grossman-swap",
 });
 
-export function structuredData(stats: RepoStats | null) {
+export function structuredData(release: Release | null) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -48,31 +44,20 @@ export function structuredData(stats: RepoStats | null) {
         description: meta.description,
         url: `${SITE_URL}/`,
         applicationCategory: "MultimediaApplication",
-        applicationSubCategory: "AI video generation front end for ComfyUI",
-        operatingSystem: "Windows, Linux (ComfyUI machine); any browser",
-        softwareRequirements:
-          "ComfyUI 0.45 or newer, NVIDIA GPU with 16 GB VRAM or more (24 GB tested), 64 GB RAM, Node 20.9+",
+        applicationSubCategory: "Self-hosted AI video front end for ComfyUI",
+        operatingSystem: "Windows, Linux",
+        softwareRequirements: `ComfyUI 0.45 or newer; NVIDIA GPU with ${gpu?.minimum} VRAM minimum, ${gpu?.recommended} recommended; Node 20.9+`,
+        memoryRequirements: `${ram?.minimum} minimum, ${ram?.recommended} recommended`,
         storageRequirements: "43 GB for Text to Video; 104.7 GB for every workflow",
-        memoryRequirements: "64 GB system RAM",
         isAccessibleForFree: true,
         license: links.license,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         downloadUrl: REPO_URL,
         installUrl: links.quickStart,
-        ...(stats?.release ? { softwareVersion: stats.release.tag.replace(/^v/, "") } : {}),
-        featureList: [
-          "Text to Video with generated soundtrack (MiniMax H3)",
-          "Image to Video",
-          "Reference to Video",
-          "Character swap with SAM tracking and camera-cut handling",
-          "Remix and Extend",
-          "Music video and Multi-scene video",
-          "Text to Image and picture editing (MiniMax H3 Image)",
-          "Music (MiniMax Music 3)",
-          "Upscale to 4K (NVIDIA RTX Video Super Resolution, SeedVR2)",
-        ],
+        ...(release ? { softwareVersion: release.tag.replace(/^v/, "") } : {}),
+        screenshot: `${SITE_URL}/media/app-music-video-v1.jpg`,
         video: [heroDemo, ...demos].map((d) => ({ "@id": `${SITE_URL}/#${d.id}` })),
-        sameAs: [REPO_URL, links.discord],
+        sameAs: [REPO_URL],
       },
       {
         "@type": "SoftwareSourceCode",
@@ -80,7 +65,7 @@ export function structuredData(stats: RepoStats | null) {
         name: NAME,
         codeRepository: REPO_URL,
         programmingLanguage: "TypeScript",
-        runtimePlatform: "Node.js, Next.js",
+        runtimePlatform: "Node.js",
         license: links.license,
         targetProduct: { "@id": `${SITE_URL}/#app` },
       },

@@ -13,7 +13,7 @@ export function InstallTabs({ agent, hand }: { agent: ReactNode; hand: ReactNode
       defaultValue="agent"
       hiddenUntilFound
       onValueChange={(value) => {
-        if (value) track("install-tab", { tab: String(value) });
+        if (value === "agent" || value === "hand") track({ name: "install-tab", tab: value });
       }}
     >
       <TabsList aria-label="Ways to install" className="flex gap-6 border-b border-border-default">

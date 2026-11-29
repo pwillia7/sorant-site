@@ -6,15 +6,27 @@ declare global {
   }
 }
 
-// GoatCounter events have no properties, so they go in the name:
-// eventName("demo-play", { video: "x" }) is "demo-play-x".
-export function eventName(event: string, data?: Record<string, string | number>) {
-  return [event, ...Object.values(data ?? {})].join("-");
+export type ClickLocation = "header" | "hero" | "demos" | "requirements" | "install" | "closing" | "footer";
+export type DemoId = "paddington-terminal" | "les-grossman-swap" | "music-video-lincoln" | "text-to-video-lanterns";
+
+export type SiteEvent =
+  | { name: "github-click" | "install-click" | "discord-click" | "requirements-click"; location: ClickLocation }
+  | { name: "install-copy"; what: "clone" | "agent-prompt" | "local-commands" }
+  | { name: "install-tab"; tab: "agent" | "hand" }
+  | { name: "requirements-view" }
+  | { name: "demo-play" | "demo-sound" | "demo-complete" | "demo-fullscreen"; video: DemoId }
+  | { name: "trailer-click" | "release-click"; location: ClickLocation };
+
+// GoatCounter events have only a name, so the one property goes in it:
+// { name: "github-click", location: "hero" } is "github-click-hero".
+export function eventPath(event: SiteEvent): string {
+  const { name, ...rest } = event;
+  return [name, ...Object.values(rest)].join("-");
 }
 
 // A no-op until GoatCounter has loaded, and forever when analytics is off.
-export function track(event: string, data?: Record<string, string | number>) {
+export function track(event: SiteEvent) {
   try {
-    window.goatcounter?.count({ path: eventName(event, data), title: event, event: true });
+    window.goatcounter?.count({ path: eventPath(event), title: event.name, event: true });
   } catch {}
 }

@@ -130,37 +130,6 @@ body {
   );
 }
 
-/* The run-in-flight sweep from the app's progress bar, used once: the hero. */
-@keyframes sweep {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(300%);
-  }
-}
-
-.sweep {
-  position: relative;
-  overflow: hidden;
-}
-
-.sweep::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  width: 33%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--accent) 45%,
-    var(--accent) 55%,
-    transparent
-  );
-  animation: sweep 1.5s ease-in-out 2;
-  transform: translateX(300%);
-}
-
 [data-slot="tabs-tab"] {
   cursor: pointer;
 }
@@ -178,10 +147,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sweep::after {
-    animation: none;
-    opacity: 0;
-  }
   [data-slot="accordion-trigger"] svg {
     transition: none;
   }

@@ -17,26 +17,48 @@ include, so counts are a lower bound, more so for a technical audience.
 ## Events
 
 GoatCounter events have a name and no properties, so the property goes in the
-name: `github-click-hero` rather than `github-click` with `location=hero`.
+name: `github-click-hero` rather than `github-click` with `location=hero`. The
+names are typed in `src/lib/track.ts` (`SiteEvent`); `eventPath()` builds them.
 Clicks are bound by `data-goatcounter-click` attributes; the rest are sent by
-`track()` in `src/lib/track.ts`. Events appear in the dashboard's Pages list,
-marked as events.
+`track()`.
 
-| Event names | Fires when |
+Conversion, in priority order:
+
+| Event | Fires when |
 | --- | --- |
-| `github-click-header`, `-hero`, `-footer-cta`, `-footer` | A link to the repository is clicked |
-| `install-click-hero`, `-install`, `-by-hand-1`…`-4`, `-footer` | A link to the README quick start or setup guide is clicked |
-| `install-copy-clone`, `-agent-prompt`, `-local-commands` | A copy button in Install is pressed |
-| `install-tab-agent`, `install-tab-hand` | The install tab is switched |
-| `discord-click-footer-cta`, `-footer` | A Discord link is clicked |
-| `requirements-click-hero`, `-vram-guide` | The requirements anchor or the VRAM guide is clicked |
-| `demo-play-<video>`, `demo-play-paddington-terminal-on` / `-off` | A visitor starts a clip. The hero's muted autoplay is not counted; pressing Play or With sound is (`-on` is with sound) |
-| `demo-complete-<video>` | A visitor-started clip reaches its end |
-| `demo-fullscreen-paddington-terminal` | The hero's Full screen button is pressed |
-| `trailer-click-demos`, `release-click-footer-cta` | The YouTube trailer or the latest release is clicked |
+| `github-click-{header,hero,closing,footer}` | A link to the repository is clicked |
+| `install-click-{hero,demos,requirements,install,closing,footer}` | An install link or button is clicked (the in-page section, the README quick start or the setup guide) |
+| `install-copy-{clone,agent-prompt,local-commands}` | A copy button in Install copied successfully |
+| `install-tab-{agent,hand}` | The install tab is switched |
+
+Qualification:
+
+| Event | Fires when |
+| --- | --- |
+| `requirements-view` | The requirements section reaches the middle of the screen, once per page view |
+| `requirements-click-{hero,requirements}` | The hero's Requirements link or the VRAM guide is clicked |
+
+Demos. Each fires at most once per video per page view, and only on what the
+browser confirms, never on an attempt. The hero's muted autoplay, and its
+resuming after a visitor scrolls back, are not counted.
+
+| Event | Fires when |
+| --- | --- |
+| `demo-play-<video>` | A visitor starts a clip and it is actually playing |
+| `demo-sound-<video>` | A muted clip is unmuted (only the hero starts muted) |
+| `demo-complete-<video>` | A clip the visitor started reaches its end |
+| `demo-fullscreen-<video>` | The clip actually entered fullscreen |
+| `discord-click-{closing,footer}` | A Discord link is clicked |
+| `trailer-click-demos`, `release-click-closing` | The trailer or the latest release is clicked |
 
 `<video>` is `paddington-terminal`, `les-grossman-swap`, `music-video-lincoln`
 or `text-to-video-lanterns`.
+
+Verified in a browser with GoatCounter stubbed (2026-11-29): muted autoplay
+sends nothing; Play with sound sends `demo-sound` then `demo-play`; scrolling
+away and back pauses and resumes without a second `demo-play`; the loop
+wrapping sends one `demo-complete`. In production the pageview and a
+`demo-play` reached `soran-t.goatcounter.com` with HTTP 200.
 
 ## Reading the numbers
 

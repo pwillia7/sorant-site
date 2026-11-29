@@ -47,16 +47,6 @@ export const metadata: Metadata = {
     title: meta.title,
     description: meta.description,
   },
-  keywords: [
-    "ComfyUI video",
-    "local AI video generation",
-    "MiniMax H3",
-    "character swap",
-    "ComfyUI frontend",
-    "self-hosted Sora alternative",
-    "open-source AI video",
-    "local AI music",
-  ],
 };
 
 export const viewport: Viewport = {

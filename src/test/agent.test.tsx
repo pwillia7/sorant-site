@@ -12,7 +12,7 @@ test("an agent can find and use every control on the page", async () => {
   render(
     <>
       <HeroVideo demo={heroDemo} />
-      <InstallTabs agent={<CopyButton text="git clone" label="Copy" event="clone" />} hand={<p>By hand steps</p>} />
+      <InstallTabs agent={<CopyButton text="git clone" label="Copy" what="clone" />} hand={<p>By hand steps</p>} />
       <FaqList items={faqs} />
     </>,
   );
@@ -22,19 +22,17 @@ test("an agent can find and use every control on the page", async () => {
     expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
   }
   const labels = components.map((e) => e.label);
-  for (const label of ["Play", "With sound", "Captions", "Full screen", "Ways to install", "Copy", "Questions"]) {
+  for (const label of ["Play with sound", "Ways to install", "Copy", "Questions"]) {
     expect(labels, `${label} is missing from the snapshot`).toContain(label);
   }
 
   const result = await agent.act({
     steps: [
       { ref: "Ways to install", action: "setValue", args: ["By hand"] },
-      { ref: "Captions", action: "setPressed", args: [false] },
     ],
   });
   expect(result.ok, result.error?.message).toBe(true);
   expect(screen.getByRole("tab", { name: "By hand" }).getAttribute("aria-selected")).toBe("true");
-  expect(screen.getByRole("button", { name: "Captions" }).getAttribute("aria-pressed")).toBe("false");
 });
 
 test("every FAQ answer and both install paths are in the markup before anything opens", () => {

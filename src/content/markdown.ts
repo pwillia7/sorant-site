@@ -1,9 +1,9 @@
-import { formatReleaseDate, type RepoStats } from "@/lib/github";
+import { formatReleaseDate, type Release } from "@/lib/github";
 import {
-  architecture,
+  app,
   demos,
-  extras,
   faqs,
+  handles,
   hero,
   heroDemo,
   install,
@@ -11,12 +11,12 @@ import {
   limits,
   links,
   meta,
-  models,
   NAME,
   requirements,
+  requirementsNote,
   SITE_URL,
   timings,
-  workflowGroups,
+  workflows,
   type Demo,
 } from "./site";
 
@@ -25,18 +25,23 @@ const demoBlock = (d: Demo) =>
     `### ${d.title} (${d.workflow})`,
     "",
     d.summary,
+    d.prompt ? `\nPrompt: "${d.prompt}"` : null,
+    d.beforeAfter ? `\nBefore and after, same frame: ${SITE_URL}${d.beforeAfter.before.src} and ${SITE_URL}${d.beforeAfter.after.src}` : null,
     "",
     `- ${d.detail}`,
-    d.prompt ? `- Prompt: "${d.prompt}"` : null,
-    `- Video: ${SITE_URL}${d.src} (${d.seconds} s, ${d.width}×${d.height}, captions: ${SITE_URL}${d.captions})`,
+    `- Video: ${SITE_URL}${d.src} (${d.seconds} s, captions ${SITE_URL}${d.captions})`,
   ]
     .filter((line) => line !== null)
     .join("\n");
 
-export function buildMarkdown(stats: RepoStats | null): string {
-  const release = stats?.release
-    ? `Latest release: [${stats.release.tag}](${stats.release.url}), ${formatReleaseDate(stats.release.publishedAt)}.`
-    : `Releases: ${links.releases}`;
+export function buildMarkdown(stars: number | null, release: Release | null): string {
+  const repoLine = [
+    `GitHub: ${links.repo}`,
+    stars !== null ? `${stars} stars` : null,
+    release ? `latest release [${release.tag}](${release.url}), ${formatReleaseDate(release.publishedAt)}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return `# ${NAME}: ${hero.headline}
 
@@ -44,67 +49,61 @@ export function buildMarkdown(stats: RepoStats | null): string {
 
 ${hero.lead}
 
-- ${hero.facts.join("\n- ")}
-- Repository: ${links.repo} (MIT)
-- ${release}
-- Community: [Discord](${links.discord})
+${hero.qualifier}
 
-**Who it is for:** people who run ComfyUI, or can install it, on an NVIDIA GPU. ${hero.qualifier}
+- Install: ${SITE_URL}/#install (full instructions: ${links.quickStart})
+- ${repoLine}
+- Discord: ${links.discord}
 
 ## Demo
 
 ${demoBlock(heroDemo)}
 
-## More output
-
-All made with ${NAME} on one RTX 3090.
+## More from the same 3090
 
 ${demos.map(demoBlock).join("\n\n")}
 
-Trailer, a 90-second tour of every workflow: ${links.trailer}
+Every workflow in 90 seconds: ${links.trailer}
 
-## What it does
+## ${app.title}
 
-${workflowGroups
-  .map(
-    (g) =>
-      `### ${g.title}\n\n${g.items.map((w) => `- **${w.name}**: ${w.does}`).join("\n")}`,
-  )
-  .join("\n\n")}
+![${app.screenshot.alt}](${SITE_URL}${app.screenshot.jpg})
 
-${extras.map((e) => `- **${e.title}.** ${e.body}`).join("\n")}
+${app.caption}
 
-Models: ${models.join("; ")}.
+How it runs: ${app.path.join(" → ")}.
 
-## ${architecture.title}
+### ${handles.title}
 
-${architecture.steps.map((s, i) => `${i + 1}. **${s.name}**: ${s.note}`).join("\n")}
+${handles.intro}
 
-${architecture.body}
+${handles.items.map((i) => `- **${i.title}.** ${i.body}`).join("\n")}
+
+### Workflows
+
+${workflows.map((w) => `- **${w.name}**: ${w.does}`).join("\n")}
+
+Details: ${links.workflowsDoc}
 
 ## What you need
 
-Check this before installing. Full details: ${links.vram}
+| | Minimum | Recommended | Notes |
+| --- | --- | --- | --- |
+${requirements.map((r) => `| ${r.label} | ${r.minimum} | ${r.recommended} | ${r.note} |`).join("\n")}
 
-| | Requirement | Notes |
-| --- | --- | --- |
-${requirements.map((r) => `| ${r.label} | ${r.value} | ${r.note} |`).join("\n")}
+${requirementsNote}
 
-### How long it takes
-
-| Run | Time |
+| How long a run takes | |
 | --- | --- |
 ${timings.map((t) => `| ${t.what} | ${t.time} |`).join("\n")}
 
-### ${licenceNote.title}
-
-${licenceNote.body} MiniMax H3: ${links.h3Licence}. H3 Image: ${links.h3ImageLicence}. Music 3: ${links.music3Licence}.
+${licenceNote} Licences: ${links.licenceSection}. VRAM guide: ${links.vram}
 
 ## Install
 
-Full instructions: ${links.quickStart}
+${install.intro}
 
-### With a coding agent (recommended)
+### With a coding agent
 
 ${install.agentSteps.map((s, i) => `${i + 1}. ${s}`).join("\n")}
 
@@ -112,17 +111,13 @@ ${install.agentSteps.map((s, i) => `${i + 1}. ${s}`).join("\n")}
 ${install.clone}
 \`\`\`
 
-Setup prompt to paste:
-
 \`\`\`text
 ${install.agentPrompt}
 \`\`\`
 
-The agent works from ${links.agentRunbook}.
-
 ### By hand
 
-${install.handSteps.map((s, i) => `${i + 1}. **[${s.title}](${s.href})**: ${s.body}`).join("\n")}
+${install.handSteps.map((s, i) => `${i + 1}. [${s.title}](${s.href}): ${s.body}`).join("\n")}
 
 \`\`\`bash
 ${install.localCommands}
@@ -135,15 +130,5 @@ ${limits.map((l) => `- ${l}`).join("\n")}
 ## Questions
 
 ${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
-
-## Links
-
-- Star or clone on GitHub: ${links.repo}
-- Setup guide: ${links.setupGuide}
-- Workflows: ${links.workflowsDoc}
-- Troubleshooting: ${links.troubleshooting}
-- Releases: ${links.releases}
-- Discord: ${links.discord}
-- This page as HTML: ${SITE_URL}/
 `;
 }

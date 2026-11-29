@@ -1,8 +1,6 @@
 import type { NextConfig } from "next";
 
-const markdownRequest = [
-  { type: "header" as const, key: "accept", value: "(.*)text/markdown(.*)" },
-];
+import { markdownHas, markdownMissing } from "./src/lib/negotiation";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -20,7 +18,7 @@ const nextConfig: NextConfig = {
       // Before the HTML page is matched, so a Markdown request is answered
       // from /index.md and never touches the HTML page's cache entry.
       beforeFiles: [
-        { source: "/", has: markdownRequest, destination: "/index.md" },
+        { source: "/", has: markdownHas, missing: markdownMissing, destination: "/index.md" },
       ],
     };
   },
@@ -28,7 +26,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/",
-        missing: markdownRequest,
+        missing: markdownHas,
         headers: [
           {
             key: "Link",

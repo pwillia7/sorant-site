@@ -1,149 +1,130 @@
-# Caching and rendering strategy
+# Caching and rendering
 
 sorant.dev is one page whose content changes when someone edits
 `src/content/site.ts` and deploys. Two facts on it come from elsewhere: the
-GitHub star count and the latest release. Everything below follows from that.
+GitHub star count and the latest release.
 
-**The rule: no request ever runs code.** Every response is a file or a
-prerendered entry on Vercel's CDN. The only server work is a background
-refresh, at most once an hour, of the two GitHub facts.
+**The aim:** a visit is answered from Vercel's CDN without running app code.
+Code runs when the CDN has no copy yet (the first request after a deploy, per
+region) and in the background when the hourly GitHub data goes stale.
 
-## What is cached, where, and for how long
+## What is cached
 
-| Resource | How it is built | CDN | Browser | Refreshed by |
+| Resource | Built | CDN | Browser | Refreshed by |
 | --- | --- | --- | --- | --- |
-| `/` (HTML) | Prerendered at build (Cache Components). The GitHub facts are a `"use cache"` function included in the static shell | Cached; revalidates after 1 hour, stale copy served for up to 30 days while it does | `max-age=0, must-revalidate` (Vercel's default for HTML) | Background regeneration after 1 h; every deploy |
-| `/index.md` (Markdown) | Prerendered Route Handler built from the same content and the same cached GitHub call | Same as `/` | Same | Same |
-| `/` with `Accept: text/markdown` | Rewritten to `/index.md` before the page is matched (`beforeFiles` in `next.config.ts`) | Shares `/index.md`'s entry | Same | Same |
-| `/llms.txt`, `/robots.txt`, `/sitemap.xml`, icons, OG images | Static at build | Cached until the next deploy | `max-age=0, must-revalidate` | Deploy |
-| `/media/*` (MP4, WebP, JPG, VTT) | Files in `public/media`, version in the name (`-v1`) | Cached | `max-age=31536000, immutable` | A new file name |
-| `/_next/static/immutable/*` (JS, CSS, fonts) | Content-hashed by the build | Cached | `max-age=31536000, immutable` | New hash |
+| `/` (HTML) | Prerendered (Cache Components); stars and release come from two `"use cache"` functions folded into the static output | Cached; revalidates after 1 h, serves the stale copy for up to 30 days while it does | `max-age=0, must-revalidate` (Vercel's default for HTML) | Background regeneration on a request after 1 h; every deploy |
+| `/index.md` | Prerendered Route Handler, same content and same cached GitHub calls | Same as `/` | Same | Same |
+| `/` with a Markdown `Accept` | Rewritten to `/index.md` by the routing layer | Shares `/index.md`'s entry | Same | Same |
+| `/llms.txt`, `/robots.txt`, `/sitemap.xml`, icons, OG images | Static | Until the next deploy | `max-age=0, must-revalidate` | Deploy |
+| `/media/*` (MP4, WebP, JPG, VTT) | Files with a version in the name (`-v1`) | Cached | `max-age=31536000, immutable` | A new file name |
+| `/_next/image` (app screenshot, before/after stills) | Optimised on first request per size and format | Cached | Long-lived | Source file change |
+| `/_next/static/immutable/*` | Content-hashed | Cached | `max-age=31536000, immutable` | New hash |
 
-The build output confirms it: every route is `○ (Static)`, with `/` and
-`/index.md` at `Revalidate 1h, Expire 30d`.
+The build prints every route as `○ (Static)`, with `/` and `/index.md` at
+`Revalidate 1h, Expire 30d`.
 
-## The GitHub data
+## GitHub data
 
-`src/lib/github.ts` fetches the star count and the latest release inside a
-`"use cache"` function with a custom `cacheLife` profile, `github`:
-`stale` 5 min, `revalidate` 1 h, `expire` 30 days.
+`src/lib/github.ts` has two cached functions, `getStars()` and
+`getLatestRelease()`, over plain fetchers in `src/lib/github-api.ts`.
 
-- **Why Cache Components here.** It is the one piece of the page that is not
-  known at build time but does not need to be fresh to the second. `"use cache"`
-  folds it into the prerendered page and turns the page into a time-revalidated
-  static entry, so there is no client-side fetch, no layout shift and no
-  request-time render. Without it the choices were a build-time-only number
-  that goes stale between deploys (releases ship several times a week) or a
-  client fetch to GitHub from every visitor's browser (rate limits, layout
-  shift, extra JavaScript).
-- **Why one hour.** Stars and releases change a few times a week. An hour keeps
-  the release line current on the day it ships and costs at most 24 background
-  renders a day, each two GitHub API calls: well inside the unauthenticated
-  limit of 60 an hour, though Vercel's shared egress IPs make an optional
-  `GITHUB_TOKEN` worth setting.
-- **Why a 30-day expire.** A long expire means a visitor is always served the
-  stale page while it refreshes in the background, even after a quiet week. A
-  short one (the built-in `hours` profile expires after a day) would make the
-  first visitor after a quiet day wait on GitHub.
-- **When GitHub fails.** The fetch has a 4-second timeout. On any error the
-  function returns `null` under a shorter `github-fallback` profile (retry
-  within 5 minutes), and the page renders without the count and release line.
-  Nothing else on the page depends on GitHub, and a build succeeds with GitHub
-  down.
-- **Invalidation.** Time-based only. The function is tagged `github`, so an
-  on-demand refresh could be added later (a GitHub release webhook calling
-  `revalidateTag("github", "max")`), but it would mean a public endpoint and a
-  shared secret to save at most an hour of staleness on a release line. Not
-  worth it. Any content change is a deploy, which rebuilds everything.
+- **Independent.** Each fetch has a 4-second timeout and returns `null` on any
+  failure, so a failing releases call hides only the release line and the
+  star count still shows, and the other way round
+  (`src/test/github.test.ts`).
+- **Lifetimes.** A success is cached under the `github` profile (stale 5 min,
+  revalidate 1 h, expire 30 days). A failure is cached under
+  `github-fallback` (revalidate 5 min), so recovery is quick. The long expire
+  means a visitor after a quiet week still gets the stale page immediately
+  while it refreshes.
+- **Builds never depend on GitHub.** `GITHUB_API_URL=http://127.0.0.1:9 pnpm build`
+  succeeds and renders the page without the count or release line (checked
+  2026-11-29).
+- **Why Cache Components.** These are the only values not known at build time,
+  and they don't need to be fresher than an hour. `"use cache"` keeps them in
+  the static page: no client fetch, no layout shift, no request-time render.
+  The alternatives were a value frozen at build (stale between deploys while
+  releases ship several times a week) or a client fetch per visitor.
+- **No on-demand invalidation.** The functions are tagged `github`, so a
+  release webhook could call `revalidateTag("github", "max")`, but that needs
+  a public endpoint and a secret to save at most an hour. Content changes are
+  deploys.
+- **Rate limits.** At most a few calls an hour per region. `GITHUB_TOKEN`
+  (read-only, set in production) lifts the limit, since Vercel's egress IPs
+  are shared.
+
+`partialPrefetching: true` stays. It does nothing for a page with no
+client-side navigation, but Next 16 warns unless it is set explicitly, and
+`true` is the recommended value and the future default; `false` exists only
+for migrating older Cache Components apps.
 
 ## Markdown content negotiation
 
-- `next.config.ts` rewrites `/` to `/index.md` when the `Accept` header contains
-  `text/markdown`. The rewrite is in `beforeFiles` and is evaluated by Vercel's
-  routing layer before the cache, so it costs no function invocation. This is
-  the pattern Vercel documents for serving Markdown to agents.
-- **Cache isolation.** The CDN caches the rewrite by its destination, so
-  Markdown is stored under `/index.md` and HTML under `/`. The two can never be
-  served for each other. Verified below.
-- **Headers.** The Markdown response sends `Content-Type: text/markdown;
-  charset=utf-8`, `Vary: Accept` and `Link: <https://sorant.dev/>;
-  rel="canonical"`, so search engines index the HTML. The HTML response sends
-  `Link: </index.md>; rel="alternate"; type="text/markdown"`, scoped with
-  `missing` so it is not repeated on the Markdown response; the page also
-  declares the alternate in `<head>`.
-- **Known gap: the HTML response's `Vary` does not include `Accept`.** Next
-  writes `Vary: rsc, next-router-state-tree, …` into the prerendered entry, and
-  that stored value wins over both `next.config.ts` and `vercel.json` headers
-  (both were tried in production). The risk is a third-party shared cache in
-  front of a client storing the HTML and replaying it to a Markdown request.
-  It is small: the HTML is sent `max-age=0, must-revalidate`, so a compliant
-  cache must revalidate, and Vercel's own CDN keys the two separately. Closing
-  it fully would need request-time code (proxy or a dynamic page) on every
-  visit, which costs more than the risk.
-- **Matching.** The rule matches any `Accept` that mentions `text/markdown`. It
-  does not compare quality values, so `Accept: text/html, text/markdown;q=0.1`
-  also gets Markdown. Browsers never send `text/markdown`, so HTML clients are
-  unaffected; an agent that lists Markdown at all wants it.
-- **Same content.** The page, `/index.md`, `/llms.txt`, the JSON-LD and the
-  video sitemap are all built from `src/content/site.ts`, and both
-  representations read the same cached GitHub result.
+- `next.config.ts` rewrites `/` to `/index.md` using the conditions in
+  `src/lib/negotiation.ts`, in `beforeFiles`, evaluated by Vercel's routing
+  layer with no function invocation.
+- **Rule.** Markdown when `Accept` names `text/markdown`, unless it rejects it
+  (`text/markdown;q=0`) or lists `text/html` without a q-value while Markdown
+  has a fractional one (`text/html, text/markdown;q=0.5`). Fifteen cases are
+  in `src/test/negotiation.test.ts`, and the same table was run against
+  production.
+- **Not covered, deliberately.** Comparing two fractional q-values
+  (`text/html;q=0.9, text/markdown;q=0.5` gets Markdown). That needs real
+  parsing per request (a proxy function on every visit), which costs more than
+  the case is worth: browsers never send `text/markdown`, and an agent that
+  mentions it almost always wants it.
+- **Cache isolation.** Vercel caches a rewrite by its destination, so Markdown
+  lives under `/index.md` and HTML under `/`. Interleaved requests in
+  production never returned the wrong one.
+- **Headers.** Markdown responses: `Content-Type: text/markdown;
+  charset=utf-8`, `Vary: Accept`, `Link: <https://sorant.dev/>;
+  rel="canonical"`. HTML responses: `Link: </index.md>; rel="alternate";
+  type="text/markdown"`, plus the same alternate in `<head>`.
+- **Known gap: no `Vary: Accept` on the HTML.** Next writes its own `Vary`
+  (`rsc, next-router-state-tree, …`) into the prerendered entry, and it
+  overrides the header from both `next.config.ts` and `vercel.json` (both
+  tried in production). A third-party shared cache could, in principle, store
+  the HTML and replay it to a Markdown request. The exposure is small: HTML is
+  sent `max-age=0, must-revalidate`, so a compliant cache revalidates every
+  time, and the two representations have different ETags, so a conditional
+  request for one never gets a `304` meant for the other (verified below).
+  Closing it fully needs request-time code on every visit.
 
 ## Media
 
-Each video is two MP4 files (`faststart`, AAC sound) in `public/media`: an AV1 encode listed first, 42–56% smaller, and the H.264 file that browsers without AV1 decoding fall back to. They are served from
-Vercel's CDN with byte ranges (`Accept-Ranges: bytes`, verified) and a one-year
-immutable cache. A changed clip gets a new name (`-v2`), so no purge is ever
-needed. Loading is deliberate:
+Each video is two MP4 files (`faststart`, AAC sound): an AV1 encode listed
+first, 42–56% smaller, and the H.264 file browsers without AV1 fall back to.
+They are served from the CDN with byte ranges and a one-year immutable cache.
 
-- The hero clip (2.0 MB as AV1, 3.4 MB as H.264) uses `preload="metadata"` and a 42 KB WebP poster. It
-  autoplays muted only while on screen, and never under
-  `prefers-reduced-motion` or Save-Data.
-- The three gallery clips use `preload="none"`: nothing but the poster is
-  fetched until someone presses play.
-
-Next's image optimiser is not used: `next/image` does not handle video, and
-the posters are already sized WebP (28–42 KB) used as `<video poster>`, which
-takes one URL. Vercel Blob, which the Next.js video guide suggests for
-hosting, would add a second origin for 18 MB of files the deployment's CDN
-already serves with immutable caching; it becomes worth it if the clips grow
-large or numerous enough to bloat the repository.
-
-## Request-time compute and cost
-
-- Visits: zero function invocations. Every response, including Markdown via
-  the rewrite, is a CDN hit.
-- Background: up to 24 regenerations a day of `/` and `/index.md`, each a
-  sub-second render plus two GitHub calls. Only when the page is visited.
-- Bandwidth is the real cost, mostly the hero clip. Keeping gallery clips at
-  `preload="none"` and the hero at 3.4 MB keeps it bounded.
-- External dependencies at request time: none. GitHub is only reached in the
-  background and degrades to a page without the count. GoatCounter loads after the
-  page is interactive and is a no-op if it fails.
-
-## Verified in production (2026-11-29)
-
-Repeated, interleaved requests to `https://sorant.dev/`:
-
-| Request | Content-Type | `x-vercel-cache` (1st, 2nd, 3rd) |
+| Clip | AV1 | H.264 |
 | --- | --- | --- |
-| Browser `Accept` (`text/html,…`) | `text/html` | HIT, HIT, HIT |
-| `Accept: text/markdown` | `text/markdown` | PRERENDER, HIT, HIT |
-| `Accept: text/markdown, text/html;q=0.9, */*;q=0.8` | `text/markdown` | HIT, HIT, HIT |
-| No `Accept` | `text/html` | HIT, HIT, HIT |
+| Paddington (hero, 18 s, 1280×700) | 1.9 MB | 3.3 MB |
+| Les Grossman (25 s, 1280×534) | 1.9 MB | 3.4 MB |
+| House Divided (46 s, 1184×672) | 5.4 MB | 9.9 MB |
+| Lanterns (6.6 s, 1184×672) | 0.4 MB | 0.9 MB |
 
-Interleaving the four never returned the wrong representation. `/index.md` and
-`/llms.txt` returned HITs; `/media/*.mp4` returned `HIT`,
-`Cache-Control: public, max-age=31536000, immutable` and `206` range
-responses.
+- The hero uses `preload="metadata"` and a 42 KB WebP poster, and autoplays
+  muted only while on screen, never under `prefers-reduced-motion` or
+  Save-Data.
+- The gallery uses `preload="none"`: only posters load until someone presses
+  play.
+- `next/image` does not handle video. It is used for the app screenshot and
+  the before/after stills, which it serves as AVIF or WebP per device width.
+  Video posters stay plain WebP because `<video poster>` takes one URL.
+- Vercel Blob, which the Next.js video guide suggests, would add a second
+  origin for about 20 MB the deployment's CDN already serves. It becomes worth
+  it if the clips grow large or numerous enough to bloat the repository.
 
-To re-check:
+## Compute and cost
 
-```bash
-for a in "text/html" "text/markdown"; do
-  curl -s -o /dev/null -D - -H "Accept: $a" https://sorant.dev/ \
-    | grep -iE "content-type|x-vercel-cache|vary"
-done
-```
+- A cached visit runs no app code, including Markdown via the rewrite.
+- Background: regeneration of `/` and `/index.md` roughly hourly per region
+  while the page is visited, each one render plus GitHub calls. Image
+  optimisation runs once per size and format.
+- Bandwidth is the main cost, mostly the hero clip (1.9 MB as AV1).
+- No request depends on a third party. GitHub is reached only in the
+  background, and GoatCounter loads after the page is interactive.
 
-Not yet observed: a background revalidation (`x-vercel-cache: STALE`, then a
-fresh `HIT`), which needs the page to be over an hour old.
+## Verified in production
+
+See the dated results at the end of this file.
