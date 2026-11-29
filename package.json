@@ -13,10 +13,12 @@
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.20",
     "@ui-sdk/react": "0.1.0-beta.20",
+    "@vgpu/wgsl": "0.6.0",
     "lucide-react": "^1.84.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "vgpu": "0.6.0",
     "web-vitals": "6.2.3"
   },
   "devDependencies": {
@@ -27,6 +29,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.0",
+    "@webgpu/types": "^0.1.74",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "^31.0.1",
