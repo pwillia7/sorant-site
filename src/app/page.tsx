@@ -2,6 +2,7 @@ import { ArrowUpRight, Cpu, Download, Star } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
+import { ClosingGlow } from "@/components/closing-glow/closing-glow";
 import { CopyButton } from "@/components/copy-button";
 import { DemoVideo } from "@/components/demo-video";
 import { FaqList } from "@/components/faq";
@@ -520,8 +521,12 @@ export default async function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="cta-title" className="border-t border-border-default bg-screen text-screen-fg">
-          <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+        <section
+          aria-labelledby="cta-title"
+          className="closing-fallback relative overflow-hidden border-t border-border-default bg-screen text-screen-fg"
+        >
+          <ClosingGlow />
+          <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8">
             <h2 id="cta-title" className="display-condensed max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] font-extrabold">
               Got the card? Make something.
             </h2>

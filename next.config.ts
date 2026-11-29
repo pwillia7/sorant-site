@@ -1,3 +1,4 @@
+import { wgslTurbopackRule } from "@vgpu/wgsl/next";
 import type { NextConfig } from "next";
 
 import { htmlConditions, markdownHas, markdownMissing } from "./src/lib/negotiation";
@@ -52,6 +53,7 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      "*.wgsl": wgslTurbopackRule({ minify: true }),
     },
   },
 };
