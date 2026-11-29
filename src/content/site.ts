@@ -138,6 +138,16 @@ export const demos: Demo[] = [
   },
 ];
 
+export const trailer = {
+  label: "Trailer",
+  title: "Every workflow in under two minutes",
+  href: TRAILER_URL,
+  thumbnail: "/media/trailer-v1.jpg",
+  alt: "Soran’t trailer on YouTube",
+  width: 1280,
+  height: 720,
+};
+
 export const app = {
   title: "The app",
   screenshot: {
@@ -146,7 +156,7 @@ export const app = {
     height: 900,
     alt: "Soran’t with a finished music video: the joined video in the player, the idea it was planned from in the composer, and buttons to join or upscale it.",
   },
-  caption: "The Lincoln music video, finished. Pick a workflow, attach pictures, a song or a clip, and queue it.",
+  caption: "House Divided, finished. Pick a workflow, attach pictures, a song or a clip, and queue it.",
   path: ["Your browser", "Soran’t (laptop or your Vercel)", "Your ComfyUI", "Your GPU"],
 };
 
@@ -238,7 +248,7 @@ export const requirementsNote =
   "These are the models’ needs. The app is a small Next.js site (Node 20.9+) that runs on your laptop or a free Vercel account.";
 
 export const timings = [
-  { what: "Text to Video, 24 GB, Turbo on", time: "a few minutes" },
+  { what: "Text to Video at 0.75 MP, RTX 3090, Turbo on", time: "about 2.8 min" },
   { what: "5-second 864×480 clip, RTX 3060 12 GB, Turbo on", time: "about 4.5 min" },
   { what: "Character swap at 1 MP, RTX 3090", time: "about 13 min per 5 s" },
 ];

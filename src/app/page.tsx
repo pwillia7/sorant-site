@@ -25,6 +25,7 @@ import {
   requirements,
   requirementsNote,
   timings,
+  trailer,
   workflows,
   type Demo,
 } from "@/content/site";
@@ -266,16 +267,36 @@ export default async function Home() {
               {demos.map((demo, i) => (
                 <DemoCard key={demo.id} demo={demo} wide={i === 0} />
               ))}
+              <div>
+                <TrackedLink
+                  href={trailer.href}
+                  event={{ name: "trailer-click", location: "demos" }}
+                  className="group block"
+                >
+                  <div className="overflow-hidden rounded-sm bg-screen">
+                    <Image
+                      src={trailer.thumbnail}
+                      alt={trailer.alt}
+                      width={trailer.width}
+                      height={trailer.height}
+                      sizes="(min-width: 1024px) 592px, 100vw"
+                      className="h-auto w-full transition-opacity group-hover:opacity-90"
+                    />
+                  </div>
+                  <div className="mt-4">
+                    <p className="label-caps text-fg-subtle">{trailer.label}</p>
+                    <h3 className="display-tight mt-1 text-xl font-semibold group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4">
+                      {trailer.title}
+                    </h3>
+                    <p className="mt-2 font-mono text-xs text-fg-subtle">YouTube</p>
+                  </div>
+                </TrackedLink>
+              </div>
             </div>
             <p className="mt-12 text-[15px] text-fg-muted">
               <TrackedLink href="#install" event={{ name: "install-click", location: "demos" }} className={textLink}>
                 Install it
-              </TrackedLink>{" "}
-              or{" "}
-              <TrackedLink href={links.trailer} event={{ name: "trailer-click", location: "demos" }} className={textLink}>
-                watch every workflow in 90 seconds
               </TrackedLink>
-              .
             </p>
           </div>
         </section>

@@ -16,6 +16,7 @@ import {
   requirementsNote,
   SITE_URL,
   timings,
+  trailer,
   workflows,
   type Demo,
 } from "./site";
@@ -63,7 +64,7 @@ ${demoBlock(heroDemo)}
 
 ${demos.map(demoBlock).join("\n\n")}
 
-Every workflow in 90 seconds: ${links.trailer}
+${trailer.title}: ${trailer.href}
 
 ## ${app.title}
 
