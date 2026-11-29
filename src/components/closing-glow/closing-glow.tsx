@@ -2,17 +2,19 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// The background canvas for the closing section. Nothing loads until the
-// section is near the screen; it never starts under reduced motion or without
-// WebGPU (the section's CSS gradient stays), and it pauses off screen and in
-// hidden tabs.
+// The background canvas for the closing section: a projector beam that
+// follows the pointer. Nothing loads until the section is near the screen; it
+// never starts under reduced motion or without WebGPU (the section's CSS
+// gradient stays), and it pauses off screen and in hidden tabs. While it runs
+// the section carries data-glow="live".
 export function ClosingGlow() {
   const ref = useRef<HTMLCanvasElement>(null);
   const [running, setRunning] = useState(false);
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const section = canvas?.parentElement;
+    if (!canvas || !section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let controls: Awaited<ReturnType<typeof import("./start").startGlow>> = null;
     let visible = false;
@@ -31,13 +33,17 @@ export function ClosingGlow() {
         if (visible && !controls && !starting) {
           starting = true;
           const { startGlow } = await import("./start");
-          const started = await startGlow(canvas, () => {
+          const started = await startGlow(canvas, section, () => {
             controls = null;
             setRunning(false);
+            delete section.dataset.glow;
           });
           if (disposed) return void started?.dispose();
           controls = started;
-          if (controls) setRunning(true);
+          if (controls) {
+            setRunning(true);
+            section.dataset.glow = "live";
+          }
         }
         sync();
       },
