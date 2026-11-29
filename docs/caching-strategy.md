@@ -103,7 +103,7 @@ They are served from the CDN with byte ranges and a one-year immutable cache.
 | House Divided (46 s, 1184×672) | 5.4 MB | 9.9 MB |
 | Lanterns (6.6 s, 1184×672) | 0.4 MB | 0.9 MB |
 
-- The hero's 42 KB WebP poster is preloaded with high priority (an HTTP
+- The hero's 24 KB WebP poster (1024 px, enough for a phone at 2×) is preloaded with high priority (an HTTP
   `Link: rel=preload` header), since it is the largest element on a phone's
   first screen. The video itself is `preload="none"`: muted autoplay starts
   only after the page has loaded and gone idle, only while the video is on
@@ -117,6 +117,29 @@ They are served from the CDN with byte ranges and a one-year immutable cache.
 - Vercel Blob, which the Next.js video guide suggests, would add a second
   origin for about 20 MB the deployment's CDN already serves. It becomes worth
   it if the clips grow large or numerous enough to bloat the repository.
+
+## Core Web Vitals
+
+- **CSS is inlined** (`experimental.inlineCss`). About 7 KB of Tailwind for one
+  page, mostly first-time visitors: removing the render-blocking stylesheet
+  request took lab FCP on simulated mobile from 1.1 s to 0.8 s. The cost is
+  about 10 KB more HTML per visit (Next also repeats the CSS in the RSC
+  payload) and no separately cached stylesheet, which matters little on a
+  one-page site.
+- **Only Archivo is preloaded.** JetBrains Mono sets small labels and loads
+  with `display: swap` without a preload, so it doesn't compete with the
+  poster.
+- **The FAQ is native `<details>`**, with no JavaScript to hydrate.
+- **Field data** goes to GoatCounter as rated `cwv-*` events
+  (`docs/analytics.md`), since CrUX needs 28 days and enough traffic.
+- **Tried and not kept:** replacing the UI SDK install tabs with a no-JS
+  layout saves 13 KB of gzipped JavaScript but made no measurable difference
+  to lab TBT or LCP, so the tabs stay.
+- **Lab floor.** Lighthouse's simulated mobile LCP stays around 3.2–3.4 s
+  while its observed LCP is about 0.3 s: the simulation charges the
+  throttled CPU for parsing and hydrating React, the Next router and UI SDK
+  (about 150 KB gzipped) before the poster paints. Below that means dropping
+  the App Router.
 
 ## Compute and cost
 

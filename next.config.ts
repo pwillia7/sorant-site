@@ -5,6 +5,11 @@ import { markdownHas, markdownMissing } from "./src/lib/negotiation";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // About 7 KB of Tailwind for one page, mostly first-time visitors: inlining
+    // removes the render-blocking stylesheet request before first paint.
+    inlineCss: true,
+  },
   cacheLife: {
     // GitHub stars and the latest release: refreshed in the background at most
     // hourly. The long expire means a stale copy is always served while it

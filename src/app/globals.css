@@ -134,20 +134,3 @@ body {
   cursor: pointer;
 }
 
-[data-slot="accordion-trigger"] {
-  cursor: pointer;
-}
-
-[data-slot="accordion-trigger"] svg {
-  transition: transform 160ms ease;
-}
-
-[data-slot="accordion-trigger"][data-open] svg {
-  transform: rotate(45deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="accordion-trigger"] svg {
-    transition: none;
-  }
-}

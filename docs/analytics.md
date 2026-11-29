@@ -51,6 +51,18 @@ resuming after a visitor scrolls back, are not counted.
 | `discord-click-{closing,footer}` | A Discord link is clicked |
 | `trailer-click-demos`, `release-click-closing` | The trailer or the latest release is clicked |
 
+Field performance:
+
+| Event | Fires when |
+| --- | --- |
+| `cwv-{lcp,inp,cls}-{good,needs-improvement,poor}-{mobile,desktop}` | Once per metric per page view, rated with the thresholds CrUX uses (the `web-vitals` library, loaded after hydration) |
+
+CrUX reports nothing until a page has 28 days of enough Chrome traffic; these
+give the same good / needs improvement / poor split from day one. "Mobile"
+is `navigator.userAgentData.mobile`, or a coarse pointer where that's
+missing. INP and CLS are sent when the page is hidden, so some are lost on
+abrupt exits; treat the counts as a sample.
+
 `<video>` is `paddington-terminal`, `les-grossman-swap`, `music-video-lincoln`
 or `text-to-video-lanterns`.
 

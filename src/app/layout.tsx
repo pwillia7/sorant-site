@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@/components/analytics";
+import { WebVitals } from "@/components/web-vitals";
 import { meta, NAME, SITE_URL } from "@/content/site";
 import "./globals.css";
 
@@ -11,10 +12,13 @@ const archivo = Archivo({
   display: "swap",
 });
 
+// Only small labels use it, so it isn't preloaded: it shouldn't compete with
+// the hero poster on a slow connection.
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -62,6 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh bg-bg text-fg">
         {children}
         <Analytics />
+        <WebVitals />
       </body>
     </html>
   );

@@ -74,7 +74,7 @@ export const heroDemo: Demo = {
     "Paddington in place of one actor in an 18-second scene. The room, the camera move, the other actors and the sound are the original footage.",
   detail: "Four 5-second segments at 1 MP, about 13 minutes each on an RTX 3090.",
   src: "/media/paddington-terminal-v1.mp4",
-  poster: "/media/paddington-terminal-v1.webp",
+  poster: "/media/paddington-terminal-v2.webp",
   posterJpg: "/media/paddington-terminal-v1.jpg",
   captions: "/media/paddington-terminal-v1.vtt",
   width: 1280,

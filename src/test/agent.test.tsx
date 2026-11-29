@@ -22,7 +22,7 @@ test("an agent can find and use every control on the page", async () => {
     expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy();
   }
   const labels = components.map((e) => e.label);
-  for (const label of ["Play with sound", "Ways to install", "Copy", "Questions"]) {
+  for (const label of ["Play with sound", "Ways to install", "Copy"]) {
     expect(labels, `${label} is missing from the snapshot`).toContain(label);
   }
 

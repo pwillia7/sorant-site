@@ -15,7 +15,13 @@ export type SiteEvent =
   | { name: "install-tab"; tab: "agent" | "hand" }
   | { name: "requirements-view" }
   | { name: "demo-play" | "demo-sound" | "demo-complete" | "demo-fullscreen"; video: DemoId }
-  | { name: "trailer-click" | "release-click"; location: ClickLocation };
+  | { name: "trailer-click" | "release-click"; location: ClickLocation }
+  | {
+      name: "cwv";
+      metric: "lcp" | "inp" | "cls";
+      rating: "good" | "needs-improvement" | "poor";
+      device: "mobile" | "desktop";
+    };
 
 // GoatCounter events have only a name, so the one property goes in it:
 // { name: "github-click", location: "hero" } is "github-click-hero".
