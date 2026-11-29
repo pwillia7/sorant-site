@@ -1,6 +1,7 @@
 import { ArrowUpRight, Cpu, Download, Star } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { preload } from "react-dom";
 import { CopyButton } from "@/components/copy-button";
 import { DemoVideo } from "@/components/demo-video";
 import { FaqList } from "@/components/faq";
@@ -157,6 +158,9 @@ function CodeBlock({
 }
 
 export default async function Home() {
+  // The hero poster is the largest thing on a phone's first screen; without
+  // this the browser finds it only when it reaches the video tag.
+  preload(heroDemo.poster, { as: "image", fetchPriority: "high" });
   const [stars, release] = await Promise.all([getStars(), getLatestRelease()]);
 
   return (

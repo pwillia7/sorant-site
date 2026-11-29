@@ -103,9 +103,12 @@ They are served from the CDN with byte ranges and a one-year immutable cache.
 | House Divided (46 s, 1184×672) | 5.4 MB | 9.9 MB |
 | Lanterns (6.6 s, 1184×672) | 0.4 MB | 0.9 MB |
 
-- The hero uses `preload="metadata"` and a 42 KB WebP poster, and autoplays
-  muted only while on screen, never under `prefers-reduced-motion` or
-  Save-Data.
+- The hero's 42 KB WebP poster is preloaded with high priority (an HTTP
+  `Link: rel=preload` header), since it is the largest element on a phone's
+  first screen. The video itself is `preload="none"`: muted autoplay starts
+  only after the page has loaded and gone idle, only while the video is on
+  screen, and never under `prefers-reduced-motion` or Save-Data, so those
+  visitors download no video until they press play.
 - The gallery uses `preload="none"`: only posters load until someone presses
   play.
 - `next/image` does not handle video. It is used for the app screenshot and
@@ -121,7 +124,7 @@ They are served from the CDN with byte ranges and a one-year immutable cache.
 - Background: regeneration of `/` and `/index.md` roughly hourly per region
   while the page is visited, each one render plus GitHub calls. Image
   optimisation runs once per size and format.
-- Bandwidth is the main cost, mostly the hero clip (1.9 MB as AV1).
+- Bandwidth is the main cost, mostly the hero clip (1.9 MB as AV1) for visitors whose browsers autoplay it.
 - No request depends on a third party. GitHub is reached only in the
   background, and GoatCounter loads after the page is interactive.
 

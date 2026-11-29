@@ -38,11 +38,21 @@ export function HeroVideo({ demo }: { demo: Demo }) {
         video.pause();
       }
     };
+    // Autoplay waits for the page to load and go idle, so decoding the clip
+    // doesn't compete with the first render.
     const observer = new IntersectionObserver(onScreen, { threshold: 0.4 });
-    observer.observe(video);
+    let idle = 0;
+    const start = () => {
+      idle = window.requestIdleCallback?.(() => observer.observe(video), { timeout: 2000 }) ?? 0;
+      if (!window.requestIdleCallback) observer.observe(video);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
     const onVolume = () => setMuted(video.muted || video.volume === 0);
     video.addEventListener("volumechange", onVolume);
     return () => {
+      window.removeEventListener("load", start);
+      if (idle) window.cancelIdleCallback?.(idle);
       observer.disconnect();
       video.removeEventListener("volumechange", onVolume);
     };
@@ -69,7 +79,7 @@ export function HeroVideo({ demo }: { demo: Demo }) {
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         aria-label={`${demo.title}. ${demo.summary}`}
       >
         <VideoSources demo={demo} />
