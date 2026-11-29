@@ -1,12 +1,20 @@
 declare global {
   interface Window {
-    umami?: { track: (event: string, data?: Record<string, string | number>) => void };
+    goatcounter?: {
+      count: (vars: { path: string; title?: string; event?: boolean }) => void;
+    };
   }
 }
 
-// A no-op until Umami has loaded, and forever when analytics is not configured.
+// GoatCounter events have no properties, so they go in the name:
+// eventName("demo-play", { video: "x" }) is "demo-play-x".
+export function eventName(event: string, data?: Record<string, string | number>) {
+  return [event, ...Object.values(data ?? {})].join("-");
+}
+
+// A no-op until GoatCounter has loaded, and forever when analytics is off.
 export function track(event: string, data?: Record<string, string | number>) {
   try {
-    window.umami?.track(event, data);
+    window.goatcounter?.count({ path: eventName(event, data), title: event, event: true });
   } catch {}
 }

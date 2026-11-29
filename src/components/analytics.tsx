@@ -1,18 +1,16 @@
 import Script from "next/script";
 
-// Off unless both are set, so local and preview builds send nothing.
-const websiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
-const scriptUrl =
-  process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL ?? "https://cloud.umami.is/script.js";
-const domains = process.env.NEXT_PUBLIC_UMAMI_DOMAINS ?? "sorant.dev";
+// Off unless the site code is set, and only on production deployments, so
+// previews and local runs send nothing.
+const code = process.env.NEXT_PUBLIC_GOATCOUNTER_CODE;
+const enabled = Boolean(code) && process.env.VERCEL_ENV === "production";
 
 export function Analytics() {
-  if (!websiteId) return null;
+  if (!enabled) return null;
   return (
     <Script
-      src={scriptUrl}
-      data-website-id={websiteId}
-      data-domains={domains}
+      src="https://gc.zgo.at/count.js"
+      data-goatcounter={`https://${code}.goatcounter.com/count`}
       strategy="afterInteractive"
     />
   );

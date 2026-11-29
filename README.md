@@ -31,7 +31,7 @@ optional.
   `/llms.txt`, the JSON-LD and the video sitemap are derived from it.
 - Interactive parts use [ui-sdk](https://ui-sdk.dev) behaviours (Toggle, Tabs,
   Accordion, Button), styled with the Soran’t app's own tokens.
-- Analytics: Umami, off unless `NEXT_PUBLIC_UMAMI_WEBSITE_ID` is set. Events
+- Analytics: GoatCounter, off unless `NEXT_PUBLIC_GOATCOUNTER_CODE` is set. Events
   are listed in [docs/analytics.md](docs/analytics.md).
 - Social image: `src/app/opengraph-image.png`, rendered from
   `scripts/og/og.html` in a browser at 1200×630.

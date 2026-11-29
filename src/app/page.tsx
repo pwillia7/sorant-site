@@ -26,6 +26,7 @@ import {
 } from "@/content/site";
 import { structuredData } from "@/content/structured-data";
 import { formatReleaseDate, getRepoStats, type RepoStats } from "@/lib/github";
+import { eventName } from "@/lib/track";
 
 const nav = [
   { href: "#demos", label: "Demos" },
@@ -51,8 +52,7 @@ function External({
     <a
       href={href}
       className={className}
-      data-umami-event={event}
-      data-umami-event-location={location}
+      data-goatcounter-click={event ? eventName(event, location ? { location } : undefined) : undefined}
     >
       {children}
     </a>
@@ -205,7 +205,7 @@ export default async function Home() {
                 <Cpu aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-fg-subtle" />
                 <span>
                   {hero.qualifier}{" "}
-                  <a href="#requirements" className={textLink} data-umami-event="requirements-click" data-umami-event-location="hero">
+                  <a href="#requirements" className={textLink} data-goatcounter-click="requirements-click-hero">
                     Check the requirements
                   </a>
                 </span>

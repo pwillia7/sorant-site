@@ -113,7 +113,7 @@ used as `<video poster>`, which it cannot serve.
 - Bandwidth is the real cost, mostly the hero clip. Keeping gallery clips at
   `preload="none"` and the hero at 3.4 MB keeps it bounded.
 - External dependencies at request time: none. GitHub is only reached in the
-  background and degrades to a page without the count. Umami loads after the
+  background and degrades to a page without the count. GoatCounter loads after the
   page is interactive and is a no-op if it fails.
 
 ## Verified in production (2026-11-29)
