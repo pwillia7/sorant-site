@@ -12,6 +12,7 @@ export function DemoVideo({ demo }: { demo: Demo }) {
     <video
       ref={ref}
       className="block h-auto w-full bg-screen"
+      style={{ aspectRatio: `${demo.width} / ${demo.height}` }}
       width={demo.width}
       height={demo.height}
       poster={demo.poster}
