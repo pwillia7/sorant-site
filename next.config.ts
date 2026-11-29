@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-import { markdownHas, markdownMissing } from "./src/lib/negotiation";
+import { htmlConditions, markdownHas, markdownMissing } from "./src/lib/negotiation";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -29,16 +29,11 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      {
+      ...htmlConditions.map((condition) => ({
         source: "/",
-        missing: markdownHas,
-        headers: [
-          {
-            key: "Link",
-            value: '</index.md>; rel="alternate"; type="text/markdown"',
-          },
-        ],
-      },
+        ...condition,
+        headers: [{ key: "Link", value: '</index.md>; rel="alternate"; type="text/markdown"' }],
+      })),
       {
         // Media names carry a version (`-v1`); a changed file gets a new name.
         source: "/media/:file*",

@@ -28,3 +28,22 @@ export function servesMarkdown(accept: string | undefined): boolean {
   if (!accept) return false;
   return whole(ACCEPTS_MARKDOWN).test(accept) && !markdownMissing.some((m) => whole(m.value).test(accept));
 }
+
+const header = (value: string) => ({ type: "header" as const, key: "accept", value });
+
+// The three mutually exclusive ways `/` ends up serving HTML, so the alternate
+// Link header goes on exactly the HTML responses: no Markdown in Accept,
+// Markdown rejected, or HTML preferred (without also rejecting Markdown).
+export const htmlConditions: { has?: ReturnType<typeof header>[]; missing?: ReturnType<typeof header>[] }[] = [
+  { missing: [header(ACCEPTS_MARKDOWN)] },
+  { has: [header(REJECTS_MARKDOWN)] },
+  { has: [header(PREFERS_HTML)], missing: [header(REJECTS_MARKDOWN)] },
+];
+
+const matches = (accept: string | undefined, c: (typeof htmlConditions)[number]) =>
+  (c.has ?? []).every((h) => accept !== undefined && whole(h.value).test(accept)) &&
+  (c.missing ?? []).every((m) => accept === undefined || !whole(m.value).test(accept));
+
+export function htmlConditionsMatched(accept: string | undefined): number {
+  return htmlConditions.filter((c) => matches(accept, c)).length;
+}

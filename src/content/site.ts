@@ -38,8 +38,8 @@ export const meta = {
 
 export const hero = {
   headline: "Your GPU. Your videos.",
-  lead: "Soran’t is a self-hosted front end for making AI video and music with ComfyUI. It’s free and open source. MiniMax H3 renders on your NVIDIA card; the app runs on your laptop or your own Vercel deployment.",
-  qualifier: "Runs on a 12 GB NVIDIA card with 16 GB of RAM. 24 GB and 64 GB recommended.",
+  lead: "Soran’t is a free, self-hosted front end for making AI video and music with ComfyUI. MiniMax H3 renders on your own NVIDIA card.",
+  qualifier: "Needs 12 GB of VRAM and 16 GB of RAM; 24 GB and 64 GB recommended.",
 };
 
 import type { DemoId } from "@/lib/track";
@@ -219,7 +219,7 @@ export type Requirement = { label: string; minimum: string; recommended: string;
 
 export const requirements: Requirement[] = [
   {
-    label: "NVIDIA GPU",
+    label: "VRAM (NVIDIA)",
     minimum: "12 GB",
     recommended: "24 GB",
     note: "24 GB runs everything at full size (tested on an RTX 3090). 12 and 16 GB cards work with smaller frames, shorter clips and longer waits.",
@@ -282,12 +282,13 @@ export const limits = [
   "Progress bars are estimates.",
 ];
 
-export type Faq = { q: string; a: string };
+export type Faq = { q: string; a: string; link?: { label: string; href: string } };
 
 export const faqs: Faq[] = [
   {
     q: "Is it a hosted service?",
-    a: "No. You run the app and it talks to your ComfyUI; there’s no Soran’t server and nothing to sign up for. Deploying needs free Vercel and DuckDNS accounts, and the Edit button’s model needs a Hugging Face login.",
+    a: "No. You run the app and it talks to your ComfyUI; there’s no Soran’t server and nothing to sign up for. Deploying needs free Vercel and DuckDNS accounts, and the Edit button’s model needs a Hugging Face login. When deployed, uploads over 4 MB pass through your own private Vercel Blob store and are deleted once copied to ComfyUI.",
+    link: { label: "Deployment and Blob setup", href: `${REPO_URL}/blob/main/docs/setup.md#4-deploy-to-vercel` },
   },
   {
     q: "What does it cost?",
@@ -295,7 +296,7 @@ export const faqs: Faq[] = [
   },
   {
     q: "Is it a self-hosted Sora alternative?",
-    a: "Close. It makes video with sound from a prompt, a picture or a clip, plus character swaps, music videos and songs. The quality is MiniMax H3’s, on your card.",
+    a: "Yes. It makes video with sound from a prompt, a picture or a clip, plus character swaps, music videos and songs, all on your own card. The model is MiniMax H3, so that’s the quality you get.",
   },
   {
     q: "Can I use it in the US, the EU or the UK?",

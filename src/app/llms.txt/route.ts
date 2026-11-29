@@ -1,10 +1,12 @@
-import { hero, links, meta, NAME, SITE_URL } from "@/content/site";
+import { hero, licenceNote, links, meta, NAME, SITE_URL } from "@/content/site";
 
 const body = `# ${NAME}
 
 > ${meta.description}
 
 ${hero.qualifier}
+
+Licences: ${licenceNote} MiniMax asks people in those places to contact them for a licence. Details: ${links.licenceSection}
 
 The full page as Markdown, with demos, requirements, install steps and FAQ: ${SITE_URL}/index.md
 

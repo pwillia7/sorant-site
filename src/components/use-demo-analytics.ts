@@ -4,9 +4,14 @@ import { type RefObject, useEffect } from "react";
 import { type DemoId, track } from "@/lib/track";
 
 // Counts what a visitor chose to do, once each per page view, and only after the
-// browser confirms it: a `playing` event, an unmuted `volumechange`, a
-// fullscreen that actually opened. Plays the page starts itself (muted autoplay,
-// resuming after scrolling back) set `programmatic` first and are not counted.
+// browser confirms it. Plays the page starts itself (muted autoplay, resuming
+// after scrolling back) set `programmatic` first and are not counted.
+//
+// - demo-play: a visitor-started `playing`, or unmuting a clip that is already
+//   playing (the hero's autoplay), since either means they are watching it.
+// - demo-complete: 90% of the clip actually watched since then, counted from
+//   ordinary forward playback, so seeking back, seeking ahead or the loop
+//   jumping to the start never completes it.
 export function useDemoAnalytics(
   ref: RefObject<HTMLVideoElement | null>,
   video: DemoId,
@@ -19,30 +24,39 @@ export function useDemoAnalytics(
     let sound = false;
     let completed = false;
     let fullscreen = false;
-    let lastTime = 0;
+    let watched = 0;
+    let lastTime = el.currentTime;
 
-    const complete = () => {
-      if (!played || completed) return;
-      completed = true;
-      track({ name: "demo-complete", video });
+    const play = () => {
+      if (played) return;
+      played = true;
+      track({ name: "demo-play", video });
     };
     const onPlaying = () => {
       if (programmatic?.current) {
         programmatic.current = false;
         return;
       }
-      if (played) return;
-      played = true;
-      track({ name: "demo-play", video });
+      play();
     };
     const onVolume = () => {
       if (sound || el.muted || el.volume === 0) return;
       sound = true;
       track({ name: "demo-sound", video });
+      if (!el.paused) play();
     };
-    // A looping video never fires `ended`: a jump back to the start is the end.
     const onTime = () => {
-      if (el.loop && el.currentTime + 1 < lastTime) complete();
+      const step = el.currentTime - lastTime;
+      lastTime = el.currentTime;
+      // A timeupdate fires every 250 ms or so; anything else is a seek or a loop.
+      if (!played || el.seeking || step <= 0 || step > 1) return;
+      watched += step;
+      if (!completed && el.duration > 0 && watched >= el.duration * 0.9) {
+        completed = true;
+        track({ name: "demo-complete", video });
+      }
+    };
+    const onSeeked = () => {
       lastTime = el.currentTime;
     };
     const onFullscreen = () => {
@@ -59,14 +73,14 @@ export function useDemoAnalytics(
     el.addEventListener("playing", onPlaying);
     el.addEventListener("volumechange", onVolume);
     el.addEventListener("timeupdate", onTime);
-    el.addEventListener("ended", complete);
+    el.addEventListener("seeked", onSeeked);
     el.addEventListener("webkitbeginfullscreen", onWebkitFullscreen);
     document.addEventListener("fullscreenchange", onFullscreen);
     return () => {
       el.removeEventListener("playing", onPlaying);
       el.removeEventListener("volumechange", onVolume);
       el.removeEventListener("timeupdate", onTime);
-      el.removeEventListener("ended", complete);
+      el.removeEventListener("seeked", onSeeked);
       el.removeEventListener("webkitbeginfullscreen", onWebkitFullscreen);
       document.removeEventListener("fullscreenchange", onFullscreen);
     };

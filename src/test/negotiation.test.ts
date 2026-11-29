@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { servesMarkdown } from "@/lib/negotiation";
+import { htmlConditionsMatched, servesMarkdown } from "@/lib/negotiation";
 
 const cases: [string | undefined, boolean][] = [
   [undefined, false],
@@ -21,4 +21,8 @@ const cases: [string | undefined, boolean][] = [
 
 test.each(cases)("Accept %s serves Markdown: %s", (accept, markdown) => {
   expect(servesMarkdown(accept)).toBe(markdown);
+});
+
+test.each(cases)("Accept %s gets the alternate Link exactly when it gets HTML", (accept, markdown) => {
+  expect(htmlConditionsMatched(accept)).toBe(markdown ? 0 : 1);
 });

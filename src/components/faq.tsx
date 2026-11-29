@@ -12,7 +12,17 @@ export function FaqList({ items }: { items: Faq[] }) {
             <h3 className="m-0 font-[inherit] text-[inherit]">{item.q}</h3>
             <Plus aria-hidden="true" className="size-4 shrink-0 text-fg-subtle transition-transform group-open:rotate-45 motion-reduce:transition-none" />
           </summary>
-          <p className="max-w-[68ch] pb-5 text-[15px] leading-relaxed text-fg-muted">{item.a}</p>
+          <p className="max-w-[68ch] pb-5 text-[15px] leading-relaxed text-fg-muted">
+            {item.a}
+            {item.link ? (
+              <>
+                {" "}
+                <a href={item.link.href} className="font-medium text-fg underline decoration-border-strong underline-offset-4 hover:decoration-accent">
+                  {item.link.label}
+                </a>
+              </>
+            ) : null}
+          </p>
         </details>
       ))}
     </div>

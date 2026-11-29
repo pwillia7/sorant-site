@@ -130,6 +130,6 @@ ${limits.map((l) => `- ${l}`).join("\n")}
 
 ## Questions
 
-${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+${faqs.map((f) => `### ${f.q}\n\n${f.a}${f.link ? ` [${f.link.label}](${f.link.href})` : ""}`).join("\n\n")}
 `;
 }

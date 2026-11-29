@@ -5,7 +5,7 @@ import { demos, faqs, heroDemo, links, meta, NAME, REPO_URL, requirements, SITE_
 // was rendered, where that is known.
 const UPLOAD_DATE = "2026-11-29";
 
-const gpu = requirements.find((r) => r.label === "NVIDIA GPU");
+const gpu = requirements.find((r) => r.label === "VRAM (NVIDIA)");
 const ram = requirements.find((r) => r.label === "System RAM");
 
 const video = (d: Demo) => ({

@@ -79,7 +79,11 @@ for migrating older Cache Components apps.
 - **Headers.** Markdown responses: `Content-Type: text/markdown;
   charset=utf-8`, `Vary: Accept`, `Link: <https://sorant.dev/>;
   rel="canonical"`. HTML responses: `Link: </index.md>; rel="alternate";
-  type="text/markdown"`, plus the same alternate in `<head>`.
+  type="text/markdown"`, plus the same alternate in `<head>`. The Link header
+  comes from three mutually exclusive header rules (`htmlConditions` in
+  `src/lib/negotiation.ts`) that mirror the rewrite, so it is on exactly the
+  responses that serve HTML, including `text/markdown;q=0`; a test checks it
+  against the same table.
 - **Known gap: no `Vary: Accept` on the HTML.** Next writes its own `Vary`
   (`rsc, next-router-state-tree, …`) into the prerendered entry, and it
   overrides the header from both `next.config.ts` and `vercel.json` (both

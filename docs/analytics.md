@@ -44,9 +44,9 @@ resuming after a visitor scrolls back, are not counted.
 
 | Event | Fires when |
 | --- | --- |
-| `demo-play-<video>` | A visitor starts a clip and it is actually playing |
+| `demo-play-<video>` | A visitor starts a clip and it is actually playing, or unmutes a clip that is already playing (the hero's autoplay) |
 | `demo-sound-<video>` | A muted clip is unmuted (only the hero starts muted) |
-| `demo-complete-<video>` | A clip the visitor started reaches its end |
+| `demo-complete-<video>` | 90% of the clip watched since the visitor started it, counted from ordinary forward playback, so seeking back or ahead, or the loop restarting, never completes it |
 | `demo-fullscreen-<video>` | The clip actually entered fullscreen |
 | `discord-click-{closing,footer}` | A Discord link is clicked |
 | `trailer-click-demos`, `release-click-closing` | The trailer or the latest release is clicked |
