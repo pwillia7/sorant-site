@@ -131,3 +131,48 @@ They are served from the CDN with byte ranges and a one-year immutable cache.
 ## Verified in production
 
 See the dated results at the end of this file.
+
+### Results, 2026-11-29
+
+**Negotiation.** The 15-case table from `src/test/negotiation.test.ts`, run twice,
+interleaved, against `https://sorant.dev/`: 30 of 30 returned the expected
+representation, checked by `Content-Type` and by the body's first byte (`<` or
+`#`). Every response was `x-vercel-cache: HIT` except the first Markdown
+request after the deploy (`PRERENDER`).
+
+**Conditional requests.**
+
+| `If-None-Match` | `Accept` | Result |
+| --- | --- | --- |
+| HTML ETag | browser | `304` |
+| HTML ETag | `text/markdown` | `200 text/markdown` |
+| Markdown ETag | `text/markdown` | `304` |
+| Markdown ETag | browser | `200 text/html` |
+
+The first Markdown response after a deploy (`PRERENDER`) had no ETag; warm
+responses do.
+
+**Revalidation.** The page a deploy left alone for over an hour:
+
+```
+16:30:36  /  STALE  age=3923
+16:30:41  /  HIT    age=4
+```
+
+The stale copy was served at once and the next request got the regenerated
+page.
+
+**Media.** `/media/*.mp4` and `.av1.mp4`: `HIT`, `206` for range requests,
+`Cache-Control: public, max-age=31536000, immutable`. Chromium plays the AV1
+source; the gallery stays at `networkState` idle until played.
+
+**GitHub failure.** A build with GitHub unreachable succeeds and omits the
+count and release line; unit tests cover each call failing alone.
+
+**Lighthouse (production, headless Chromium).** Desktop: 100 in every
+category, LCP 0.7 s, TBT 0 ms, CLS 0.004. Mobile (simulated slow 4G, 4× CPU),
+three runs: performance 86, 91, 87; accessibility, best practices, SEO and
+agentic browsing 100; LCP 3.2–3.4 s, TBT 140–320 ms, CLS 0. The mobile LCP
+element is the hero poster; the floor is the critical-path bytes on the
+simulated link (about 128 KB of variable fonts plus the 42 KB poster). The
+measured, unthrottled LCP breakdown was about 0.6 s.
