@@ -1,4 +1,5 @@
 import {
+  AudioLines,
   Clapperboard,
   Disc3,
   Drama,
@@ -31,6 +32,7 @@ const ICONS: Record<Name, LucideIcon> = {
   clapperboard: Clapperboard,
   music: Music,
   wand: WandSparkles,
+  "audio-lines": AudioLines,
 };
 
 export function WorkflowIcon({ name, className }: { name: Name; className?: string }) {

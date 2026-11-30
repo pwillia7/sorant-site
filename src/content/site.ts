@@ -33,7 +33,7 @@ export const NAME = "Soran’t";
 export const meta = {
   title: "Soran’t: self-hosted AI video for ComfyUI",
   description:
-    "A free, open-source front end for making AI video and music on your own ComfyUI and NVIDIA GPU: character swap, music videos, text to video and upscaling with MiniMax H3.",
+    "A free, open-source front end for making AI video and music on your own ComfyUI and NVIDIA GPU: character swap, voice swap, music videos, text to video and upscaling with MiniMax H3.",
 };
 
 export const hero = {
@@ -196,7 +196,8 @@ export type WorkflowIcon =
   | "disc"
   | "clapperboard"
   | "music"
-  | "wand";
+  | "wand"
+  | "audio-lines";
 
 export type Workflow = { name: string; icon: WorkflowIcon; does: string };
 
@@ -204,7 +205,7 @@ export const workflows: Workflow[] = [
   { name: "Text to Video", icon: "type", does: "A clip with sound from a prompt" },
   { name: "Image to Video", icon: "image-play", does: "Your picture as the first frame" },
   { name: "Reference to Video", icon: "user", does: "People or things from your pictures, a voice or a song, in a new scene" },
-  { name: "Character swap", icon: "drama", does: "Someone from your picture in place of someone in your clip" },
+  { name: "Character swap", icon: "drama", does: "Someone from your picture in place of someone in your clip, with a new voice if you like" },
   { name: "Remix", icon: "shuffle", does: "A new take on a clip you made" },
   { name: "Extend", icon: "fast-forward", does: "Carries a clip on" },
   { name: "Music video", icon: "disc", does: "A song cut into scenes on the beat" },
@@ -213,6 +214,7 @@ export const workflows: Workflow[] = [
   { name: "Text to Image", icon: "image", does: "Stills up to 16 MP on H3 Image" },
   { name: "Picture swap and Edit", icon: "wand", does: "Swap a person in a picture, or change it with a sentence" },
   { name: "Upscale", icon: "scaling", does: "Up to 4K with RTX Video or SeedVR2" },
+  { name: "Voice swap", icon: "audio-lines", does: "Someone else’s voice on the speech in a clip, lips still in sync" },
 ];
 
 export type Requirement = { label: string; minimum: string; recommended: string; note: string };
@@ -233,14 +235,14 @@ export const requirements: Requirement[] = [
   {
     label: "Disk",
     minimum: "43 GB",
-    recommended: "104.7 GB",
-    note: "43 GB for Text to Video, Image to Video and Extend. 104.7 GB for every workflow, 300 GB with every optional extra.",
+    recommended: "115.2 GB",
+    note: "43 GB for Text to Video, Image to Video and Extend. 115.2 GB for every workflow, 311 GB with every optional extra.",
   },
   {
     label: "ComfyUI",
     minimum: "0.45",
     recommended: "0.46",
-    note: "On Windows or Linux, plus seven node packs that setup installs. WSL lacks ComfyUI’s Dynamic VRAM; Mac and AMD are untested.",
+    note: "On Windows or Linux, plus eight node packs that setup installs. WSL lacks ComfyUI’s Dynamic VRAM; Mac and AMD are untested.",
   },
 ];
 
@@ -296,11 +298,16 @@ export const faqs: Faq[] = [
   },
   {
     q: "Is it a self-hosted Sora alternative?",
-    a: "Yes. It makes video with sound from a prompt, a picture or a clip, plus character swaps, music videos and songs, all on your own card. The model is MiniMax H3, so that’s the quality you get.",
+    a: "Yes. It makes video with sound from a prompt, a picture or a clip, plus character swaps, voice swaps, music videos and songs, all on your own card. The model is MiniMax H3, so that’s the quality you get.",
   },
   {
     q: "Can I use it in the US, the EU or the UK?",
     a: "The app, yes. The MiniMax H3 and H3 Image licences exclude those places and South Korea, and MiniMax asks people there to contact them for a licence. Read the licences before you use the models.",
+  },
+  {
+    q: "Can it change someone’s voice?",
+    a: "Yes. Voice swap gives the speech in a clip or sound file someone else’s voice, copied from 10–20 seconds of them, and keeps the words and timing so the lips still match. You choose who in the clip changes, and it can repair a phone recording of the new voice first. Its node pack is GPL-3, and its Vevo2 model is for non-commercial use only. Copying a real person’s voice can break impersonation and likeness laws: get their consent, and label what you make.",
+    link: { label: "How Voice swap works", href: `${REPO_URL}/blob/main/docs/workflows.md#voice-swap` },
   },
   {
     q: "Mac, AMD or WSL?",

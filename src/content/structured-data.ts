@@ -7,6 +7,7 @@ const UPLOAD_DATE = "2026-11-29";
 
 const gpu = requirements.find((r) => r.label === "VRAM (NVIDIA)");
 const ram = requirements.find((r) => r.label === "System RAM");
+const disk = requirements.find((r) => r.label === "Disk");
 
 const video = (d: Demo) => ({
   "@type": "VideoObject",
@@ -48,7 +49,7 @@ export function structuredData(release: Release | null) {
         operatingSystem: "Windows, Linux",
         softwareRequirements: `ComfyUI 0.45 or newer; NVIDIA GPU with ${gpu?.minimum} VRAM minimum, ${gpu?.recommended} recommended; Node 20.9+`,
         memoryRequirements: `${ram?.minimum} minimum, ${ram?.recommended} recommended`,
-        storageRequirements: "43 GB for Text to Video; 104.7 GB for every workflow",
+        storageRequirements: `${disk?.minimum} for Text to Video; ${disk?.recommended} for every workflow`,
         isAccessibleForFree: true,
         license: links.license,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
