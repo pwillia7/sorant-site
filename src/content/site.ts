@@ -306,7 +306,7 @@ export const faqs: Faq[] = [
   },
   {
     q: "Can it change someone’s voice?",
-    a: "Yes. Voice swap gives the speech in a clip or sound file someone else’s voice, copied from 10–20 seconds of them, and keeps the words and timing so the lips still match. You choose who in the clip changes, and it can repair a phone recording of the new voice first. Its node pack is GPL-3, and its Vevo2 model is for non-commercial use only. Copying a real person’s voice can break impersonation and likeness laws: get their consent, and label what you make.",
+    a: "Yes. Voice swap gives the speech in a clip or sound file someone else’s voice, copied from 10–20 seconds of them, and keeps the words and timing so the lips still match. You choose who in the clip changes, and it can repair a phone recording of the new voice first. For shouting or people talking over each other, it can instead regenerate the sound with MiniMax H3 with the picture in view, at a strength you set. Its node pack is GPL-3, and its Vevo2 model is for non-commercial use only. Copying a real person’s voice can break impersonation and likeness laws: get their consent, and label what you make.",
     link: { label: "How Voice swap works", href: `${REPO_URL}/blob/main/docs/workflows.md#voice-swap` },
   },
   {
