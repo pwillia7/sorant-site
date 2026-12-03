@@ -2,7 +2,7 @@
 
 import { Play } from "lucide-react";
 import Image from "next/image";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { embedUrl, formatLength, type Tutorial } from "@/content/tutorials";
 import { track } from "@/lib/track";
 
@@ -29,6 +29,11 @@ function warm() {
  */
 export function YouTubeFacade({ tutorial, priority }: { tutorial: Tutorial; priority?: boolean }) {
   const [playing, setPlaying] = useState(false);
+
+  // Next keeps a page you leave alive but hidden (React Activity), so a
+  // playing iframe would carry on being heard. This cleanup runs when the page
+  // is hidden as well as unmounted: the player goes, the poster comes back.
+  useLayoutEffect(() => () => setPlaying(false), []);
   const label = `Play the ${tutorial.workflow} tutorial (${formatLength(tutorial.seconds)})`;
 
   return (

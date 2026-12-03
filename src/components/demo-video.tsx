@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { Demo } from "@/content/site";
 import { useDemoAnalytics } from "./use-demo-analytics";
 import { VideoFallback, VideoSources } from "./video-sources";
@@ -8,6 +8,12 @@ import { VideoFallback, VideoSources } from "./video-sources";
 export function DemoVideo({ demo }: { demo: Demo }) {
   const ref = useRef<HTMLVideoElement>(null);
   useDemoAnalytics(ref, demo.id);
+  // Pauses when Next hides the page on navigation (React Activity keeps it
+  // alive, still playing) as well as on unmount.
+  useLayoutEffect(() => {
+    const video = ref.current;
+    return () => video?.pause();
+  }, []);
   return (
     <video
       ref={ref}
