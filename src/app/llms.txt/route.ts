@@ -1,4 +1,5 @@
 import { hero, licenceNote, links, meta, NAME, SITE_URL } from "@/content/site";
+import { PLAYLIST_URL, tutorialPath, tutorials } from "@/content/tutorials";
 
 const body = `# ${NAME}
 
@@ -17,6 +18,12 @@ The full page as Markdown, with demos, requirements, install steps and FAQ: ${SI
 - [Agent runbook](${links.agentRunbook}): for coding agents setting it up on a ComfyUI machine
 - [Workflows](${links.workflowsDoc})
 - [Prompt rewrite](${links.rewriteDoc})
+
+## Tutorials
+
+One short video per workflow, each on its own page with its steps written out ([all of them](${SITE_URL}/tutorials), [YouTube playlist](${PLAYLIST_URL})):
+
+${tutorials.map((t) => `- [${t.workflow}](${SITE_URL}${tutorialPath(t)}): how to ${t.task}`).join("\n")}
 
 ## Optional
 

@@ -1,6 +1,6 @@
 # Caching and rendering
 
-sorant.dev is one page whose content changes when someone edits
+sorant.dev is one page, plus a tutorials page and one page per tutorial, whose content changes when someone edits
 `src/content/site.ts` and deploys. Two facts on it come from elsewhere: the
 GitHub star count and the latest release.
 
@@ -13,10 +13,11 @@ region) and in the background when the hourly GitHub data goes stale.
 | Resource | Built | CDN | Browser | Refreshed by |
 | --- | --- | --- | --- | --- |
 | `/` (HTML) | Prerendered (Cache Components); stars and release come from two `"use cache"` functions folded into the static output | Cached; revalidates after 1 h, serves the stale copy for up to 30 days while it does | `max-age=0, must-revalidate` (Vercel's default for HTML) | Background regeneration on a request after 1 h; every deploy |
+| `/tutorials`, `/tutorials/<slug>` | Prerendered (all 13 slugs from `generateStaticParams`); the star count in the header is the same cached GitHub call. An unknown slug is a 404 | Same as `/` | Same | Same |
 | `/index.md` | Prerendered Route Handler, same content and same cached GitHub calls | Same as `/` | Same | Same |
 | `/` with a Markdown `Accept` | Rewritten to `/index.md` by the routing layer | Shares `/index.md`'s entry | Same | Same |
 | `/llms.txt`, `/robots.txt`, `/sitemap.xml`, icons, OG images | Static | Until the next deploy | `max-age=0, must-revalidate` | Deploy |
-| `/media/*` (MP4, WebP, JPG, VTT) | Files with a version in the name (`-v1`) | Cached | `max-age=31536000, immutable` | A new file name |
+| `/media/*` (MP4, WebP, JPG, VTT, tutorial posters) | Files with a version in the name (`-v1`) | Cached | `max-age=31536000, immutable` | A new file name |
 | `/_next/image` (app screenshot, before/after stills) | Optimised on first request per size and format | Cached | Long-lived | Source file change |
 | `/_next/static/immutable/*` | Content-hashed | Cached | `max-age=31536000, immutable` | New hash |
 
@@ -203,3 +204,10 @@ agentic browsing 100; LCP 3.2–3.4 s, TBT 140–320 ms, CLS 0. The mobile LCP
 element is the hero poster; the floor is the critical-path bytes on the
 simulated link (about 128 KB of variable fonts plus the 42 KB poster). The
 measured, unthrottled LCP breakdown was about 0.6 s.
+
+## Tutorials
+
+The videos are on YouTube. Each tutorial page shows a poster from `/media` and
+loads the youtube-nocookie player only when it is pressed, so nothing is
+requested from YouTube on page load (checked 2026-12-03: zero requests before
+the click).

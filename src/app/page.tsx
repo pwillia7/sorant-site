@@ -1,6 +1,6 @@
 import { ArrowUpRight, Cpu, Download, Star } from "lucide-react";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import Link from "next/link";
 import { preload } from "react-dom";
 import { ClosingGlow } from "@/components/closing-glow/closing-glow";
 import { CopyButton } from "@/components/copy-button";
@@ -8,8 +8,9 @@ import { DemoVideo } from "@/components/demo-video";
 import { FaqList } from "@/components/faq";
 import { HeroVideo } from "@/components/hero-video";
 import { InstallTabs } from "@/components/install-tabs";
-import { SorantMark } from "@/components/sorant-mark";
+import { SectionHeading, SiteFooter, SiteHeader, textLink, TrackedLink } from "@/components/chrome";
 import { ViewTracker } from "@/components/view-tracker";
+import { TutorialCard } from "@/components/tutorial-card";
 import { WorkflowIcon } from "@/components/workflow-icon";
 import {
   app,
@@ -31,42 +32,38 @@ import {
   type Demo,
 } from "@/content/site";
 import { structuredData } from "@/content/structured-data";
+import {
+  formatLength,
+  PLAYLIST_URL,
+  tutorialForWorkflow,
+  tutorialPath,
+  tutorials,
+  tutorialsBySlug,
+} from "@/content/tutorials";
 import { formatReleaseDate, getLatestRelease, getStars } from "@/lib/github";
-import { type ClickLocation, eventPath, type SiteEvent } from "@/lib/track";
-
-const nav = [
-  { href: "#demos", label: "Demos" },
-  { href: "#app", label: "The app" },
-  { href: "#requirements", label: "Requirements" },
-  { href: "#install", label: "Install" },
-  { href: "#faq", label: "FAQ" },
-];
-
-function TrackedLink({
-  href,
-  event,
-  className,
-  children,
-}: {
-  href: string;
-  event?: SiteEvent;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <a href={href} className={className} data-goatcounter-click={event ? eventPath(event) : undefined}>
-      {children}
-    </a>
-  );
-}
+import type { ClickLocation } from "@/lib/track";
 
 const buttonBase = "inline-flex h-12 items-center gap-2 rounded-md px-5 text-[15px] font-semibold transition-colors";
 const installButton = `${buttonBase} bg-accent text-accent-fg hover:bg-accent-hover`;
 const starButton = `${buttonBase} bg-fg text-bg hover:opacity-90`;
 // The closing section is always near-black, in either theme.
 const starButtonOnScreen = `${buttonBase} bg-screen-fg text-screen hover:opacity-90`;
-const textLink =
-  "font-medium text-fg underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent";
+
+// The homepage shows four; /tutorials has them all.
+const FEATURED_TUTORIALS = ["character-swap", "voice-swap", "music-video", "text-to-video"];
+
+function WorkflowTutorialLink({ slug }: { slug: string }) {
+  const t = tutorialsBySlug.get(slug);
+  if (!t) return null;
+  return (
+    <Link
+      href={tutorialPath(t)}
+      className="mt-1 inline-block font-mono text-xs text-fg-subtle underline decoration-border-strong underline-offset-4 hover:text-fg hover:decoration-accent"
+    >
+      Tutorial, {formatLength(t.seconds)}
+    </Link>
+  );
+}
 
 function PrimaryActions({
   stars,
@@ -93,17 +90,6 @@ function PrimaryActions({
           </span>
         ) : null}
       </TrackedLink>
-    </div>
-  );
-}
-
-function SectionHeading({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
-  return (
-    <div className="max-w-2xl">
-      <h2 id={`${id}-title`} className="display-condensed text-[clamp(2.25rem,5vw,3.5rem)] font-bold">
-        {title}
-      </h2>
-      {children ? <p className="mt-4 text-lg leading-relaxed text-fg-muted">{children}</p> : null}
     </div>
   );
 }
@@ -191,39 +177,7 @@ export default async function Home() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-border-default bg-bg/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-5 sm:px-8">
-          <a href="#main" className="flex items-center gap-2 text-[17px] font-semibold" aria-label={`${NAME}, top of page`}>
-            <SorantMark className="size-7 text-fg" />
-            <span className="display-tight">{NAME}</span>
-          </a>
-          <nav aria-label="Sections" className="ml-auto hidden md:block">
-            <ul className="flex items-center gap-6 text-sm text-fg-muted">
-              {nav.map((item) => (
-                <li key={item.href}>
-                  <a href={item.href} className="transition-colors hover:text-fg">
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <TrackedLink
-            href={links.repo}
-            event={{ name: "github-click", location: "header" }}
-            className="ml-auto inline-flex h-9 items-center gap-2 rounded-md border border-border-default bg-surface px-3 text-sm font-medium transition-colors hover:bg-surface-hover md:ml-0"
-          >
-            <Star aria-hidden="true" className="size-3.5" />
-            GitHub
-            {stars !== null ? (
-              <span className="font-mono text-xs tabular-nums text-fg-muted">
-                {stars.toLocaleString("en-US")}
-                <span className="sr-only"> stars</span>
-              </span>
-            ) : null}
-          </TrackedLink>
-        </div>
-      </header>
+      <SiteHeader stars={stars} home />
 
       <main id="main">
         <section aria-labelledby="hero-title" className="mx-auto max-w-7xl px-5 pb-20 pt-12 sm:px-8 lg:pt-20">
@@ -312,6 +266,28 @@ export default async function Home() {
           </div>
         </section>
 
+        <section id="tutorials" aria-labelledby="tutorials-title" className="border-t border-border-default">
+          <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
+            <SectionHeading id="tutorials" title="Learn a workflow in a minute">
+              {tutorials.length} short tutorials, one per workflow: what to attach, what to write, and what comes out.
+            </SectionHeading>
+            <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+              {FEATURED_TUTORIALS.map((slug) => {
+                const t = tutorialsBySlug.get(slug);
+                return t ? <TutorialCard key={slug} tutorial={t} compact /> : null;
+              })}
+            </div>
+            <p className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[15px] text-fg-muted">
+              <TrackedLink href="/tutorials" event={{ name: "tutorials-click", location: "tutorials" }} className={textLink}>
+                All {tutorials.length} tutorials
+              </TrackedLink>
+              <TrackedLink href={PLAYLIST_URL} event={{ name: "playlist-click", location: "demos" }} className={textLink}>
+                The YouTube playlist
+              </TrackedLink>
+            </p>
+          </div>
+        </section>
+
         <section id="app" aria-labelledby="app-title" className="border-t border-border-default">
           <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
             <SectionHeading id="app" title={app.title} />
@@ -352,6 +328,9 @@ export default async function Home() {
                       <span className="text-[15px] leading-snug">
                         <span className="font-semibold">{w.name}</span>
                         <span className="block text-fg-muted">{w.does}</span>
+                        {tutorialForWorkflow[w.name] ? (
+                          <WorkflowTutorialLink slug={tutorialForWorkflow[w.name]} />
+                        ) : null}
                       </span>
                     </li>
                   ))}
@@ -558,22 +537,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-border-default">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-10 text-sm text-fg-muted sm:px-8 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-2">
-            <SorantMark className="size-5 text-fg" />
-            <span>MIT licensed. Not affiliated with OpenAI, MiniMax or ComfyUI.</span>
-          </div>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            <li><TrackedLink href={links.repo} event={{ name: "github-click", location: "footer" }} className="hover:text-fg">GitHub</TrackedLink></li>
-            <li><TrackedLink href={links.discord} event={{ name: "discord-click", location: "footer" }} className="hover:text-fg">Discord</TrackedLink></li>
-            <li><a href={links.releases} className="hover:text-fg">Releases</a></li>
-            <li><TrackedLink href={links.setupGuide} event={{ name: "install-click", location: "footer" }} className="hover:text-fg">Setup guide</TrackedLink></li>
-            <li><a href="/index.md" className="hover:text-fg">Markdown</a></li>
-            <li><a href="/llms.txt" className="hover:text-fg">llms.txt</a></li>
-          </ul>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

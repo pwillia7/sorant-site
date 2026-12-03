@@ -6,7 +6,16 @@ declare global {
   }
 }
 
-export type ClickLocation = "header" | "hero" | "demos" | "requirements" | "install" | "closing" | "footer";
+export type ClickLocation =
+  | "header"
+  | "hero"
+  | "demos"
+  | "tutorials"
+  | "workflows"
+  | "requirements"
+  | "install"
+  | "closing"
+  | "footer";
 export type DemoId = "paddington-terminal" | "les-grossman-swap" | "music-video-lincoln" | "text-to-video-lanterns";
 
 export type SiteEvent =
@@ -15,7 +24,8 @@ export type SiteEvent =
   | { name: "install-tab"; tab: "agent" | "hand" }
   | { name: "requirements-view" }
   | { name: "demo-play" | "demo-sound" | "demo-complete" | "demo-fullscreen"; video: DemoId }
-  | { name: "trailer-click" | "release-click"; location: ClickLocation }
+  | { name: "trailer-click" | "release-click" | "playlist-click" | "tutorials-click"; location: ClickLocation }
+  | { name: "tutorial-play"; video: string }
   | {
       name: "cwv";
       metric: "lcp" | "inp" | "cls";

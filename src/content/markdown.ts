@@ -20,6 +20,7 @@ import {
   workflows,
   type Demo,
 } from "./site";
+import { formatLength, PLAYLIST_URL, tutorialPath, tutorials } from "./tutorials";
 
 const demoBlock = (d: Demo) =>
   [
@@ -65,6 +66,12 @@ ${demoBlock(heroDemo)}
 ${demos.map(demoBlock).join("\n\n")}
 
 ${trailer.title}: ${trailer.href}
+
+## Tutorials
+
+One short video per workflow (playlist: ${PLAYLIST_URL}).
+
+${tutorials.map((t) => `- [${t.workflow}](${SITE_URL}${tutorialPath(t)}) (${formatLength(t.seconds)}): ${t.summary}`).join("\n")}
 
 ## ${app.title}
 

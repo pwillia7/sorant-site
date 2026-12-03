@@ -1,5 +1,6 @@
 import type { Release } from "@/lib/github";
 import { demos, faqs, heroDemo, links, meta, NAME, REPO_URL, requirements, SITE_URL, type Demo } from "./site";
+import { embedUrl, PLAYLIST_URL, type Tutorial, tutorialPath, tutorials, watchUrl } from "./tutorials";
 
 // When the clips were first published on this site. `dateCreated` is when each
 // was rendered, where that is known.
@@ -80,6 +81,79 @@ export function structuredData(release: Release | null) {
           acceptedAnswer: { "@type": "Answer", text: f.a },
         })),
       },
+    ],
+  };
+}
+
+// A tutorial is a YouTube video embedded on its own page here, so the page is
+// its watch page: one prominent video, which Google needs to index it.
+const tutorialVideo = (t: Tutorial) => ({
+  "@type": "VideoObject",
+  "@id": `${SITE_URL}${tutorialPath(t)}#video`,
+  name: `${t.workflow} tutorial: how to ${t.task} in ${NAME}`,
+  description: t.summary,
+  thumbnailUrl: `${SITE_URL}${t.poster}`,
+  embedUrl: embedUrl(t),
+  url: `${SITE_URL}${tutorialPath(t)}`,
+  sameAs: watchUrl(t),
+  uploadDate: t.uploaded,
+  duration: `PT${t.seconds}S`,
+  inLanguage: "en",
+  isPartOf: { "@id": `${SITE_URL}/tutorials#list` },
+  about: { "@id": `${SITE_URL}/#app` },
+});
+
+const crumbs = (items: { name: string; path: string }[]) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: items.map((item, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: item.name,
+    item: `${SITE_URL}${item.path}`,
+  })),
+});
+
+export function tutorialsStructuredData() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${SITE_URL}/tutorials`,
+        url: `${SITE_URL}/tutorials`,
+        name: `${NAME} tutorials`,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${SITE_URL}/#app` },
+        sameAs: PLAYLIST_URL,
+        mainEntity: {
+          "@type": "ItemList",
+          "@id": `${SITE_URL}/tutorials#list`,
+          itemListElement: tutorials.map((t, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: `${SITE_URL}${tutorialPath(t)}`,
+            name: t.workflow,
+          })),
+        },
+      },
+      crumbs([
+        { name: NAME, path: "/" },
+        { name: "Tutorials", path: "/tutorials" },
+      ]),
+    ],
+  };
+}
+
+export function tutorialStructuredData(t: Tutorial) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      tutorialVideo(t),
+      crumbs([
+        { name: NAME, path: "/" },
+        { name: "Tutorials", path: "/tutorials" },
+        { name: t.workflow, path: tutorialPath(t) },
+      ]),
     ],
   };
 }
